@@ -24,8 +24,16 @@ questions are in `docs/build.md`.
 - `config/printer.cfg` starts from the Rappetor mainline `printer.cfg`. The
   mainboard motion, the four Z motors, `[quad_gantry_level]`, the bed and the
   fans are kept. The stock `extra_mcu` and every pin on it are removed, because
-  five EBB36 boards replace the stock toolhead board. It is checked for
-  duplicate sections and for tab characters. No Klipper has parsed it.
+  five EBB36 boards replace the stock toolhead board.
+- `config/cartographer.cfg` holds the Cartographer V4 on USB: `[mcu
+  cartographer]` with `serial:`, `[cartographer]`, `[bed_mesh]` and the MCU
+  temperature sensor. The include sits before `[stepper_z]`, which needs that
+  order for `probe:z_virtual_endstop`, and `[stepper_z]` now has
+  `homing_retract_dist: 0` as the Cartographer docs ask.
+- A USB probe and a CAN probe differ only in the transport: Klipper's `[mcu]`
+  block takes `serial:` for USB. The plugin needs no USB option. The current
+  plugin is `cartographer3d-plugin` and uses `[cartographer]`; the older plugin
+  used `[scanner]`, and the docs now say to remove every `[scanner]` section.
 - Tool changing uses `klipper-toolchanger-easy` (KTC-easy), the jwellman80 fork
   that the Stealthchanger docs use. It is installed on the host with
   `git clone https://github.com/jwellman80/klipper-toolchanger-easy.git` and
@@ -57,21 +65,22 @@ questions are in `docs/build.md`.
 
 ## Bugs / known gaps
 
-- `config/printer.cfg` will not start. It includes `toolchanger.cfg` and needs
-  `cartographer.cfg` for the Z endstop, and neither exists. The five tool files
-  have `canbus_uuid: CHANGE_ME` and no dock positions.
+- `config/printer.cfg` cannot start yet. The mainboard serial, the probe serial
+  and the five `canbus_uuid` values are placeholders, and no `[axiscope]`
+  section exists.
 - Nothing in this tree has been parsed by Klipper. The only checks so far are
-  duplicate sections and tab characters in `printer.cfg`.
+  duplicate sections and tab characters in `printer.cfg`, and the include order
+  around `[stepper_z]`.
 - The X/Y sensorless homing values, `homing_current: 1.1` and the dock paths come
   from the stock config and the Stealthchanger docs, not from this machine.
-- The KTC-easy example for a Cartographer on the shuttle uses a `[scanner]`
-  section with `canbus_uuid:`. This unit is on USB, so the section needs a
-  `serial:` value. Not confirmed.
-- Nine open items in `docs/build.md`: bed spacer height, power budget, belt
+- The Cartographer `x_offset` and `y_offset` are 0, and the mesh area is a guess
+  for a 350 mm bed. Both need the machine.
+- The probe accelerometer stays commented out. A V4 uses PA0 and a V3 uses PA3;
+  the wrong pin puts the board in a boot loop.
+- Eight open items in `docs/build.md`: bed spacer height, power budget, belt
   length and type, OptoTap level and `detection_pin` polarity, the sexball
   switch pin and positions, whether the CNC mount fits around the metal opto
-  trigger, CAN termination, where the Axiscope offsets are entered, and the USB
-  serial for the Cartographer.
+  trigger, CAN termination, and where the Axiscope offsets are entered.
 - Power risk: five hotends at up to 5 A each is 25 A at 24 V, and the
   LRS-350-24 gives 14.6 A at 24 V. Not checked with PowerCalc yet.
 - No source was read for the Fysetc CNC Shuttle or the OptoTap.
@@ -81,7 +90,7 @@ questions are in `docs/build.md`.
 
 ## Next step
 
-Next: write `config/cartographer.cfg` with `[mcu cartographer]` and a `serial:`
-placeholder, so the probe exists for the Z endstop. Then read the CAN UUIDs of
-the five EBB36 boards into the tool files, and add `[axiscope]` with the sexball
-pin. Only then can Klipper parse the tree.
+Next: read the probe serial from `ls /dev/serial/by-id/` and the five EBB36 CAN
+UUIDs from `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0` into
+`config/cartographer.cfg` and the tool files. Then add `[axiscope]` with the
+sexball pin. Then the tree can be parsed by Klipper on the printer.
