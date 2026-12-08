@@ -89,8 +89,8 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
   verify a pickup (`verify_tool_pickup`) and refuse a tool that is not there.
 - **To confirm**: the `detection_pin` polarity. The plugin reads a triggered pin
   as absent, and the opto trigger sits on the shuttle, so the pin may need a `!`.
-- **To confirm**: the stock SV08 gantry runs `quad_gantry_level` in the mainline
-  config. If it uses `z_tilt` instead, QGL is not the right section.
+- The gantry level is `[quad_gantry_level]`. The mainline config has four Z
+  motors (`stepper_z` to `stepper_z3`) and no `z_tilt`, so QGL is correct.
 - XY alignment: Axiscope (nic335), a camera and web interface for the
   toolchanger plugin. Align T0 on the crosshair, capture, then align each other
   tool and it gives the XY offset. It needs Klipper, klipper-toolchanger,
@@ -154,7 +154,9 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
 
 ## Software
 
-- Mainline Klipper on the mainboard MCU.
+- Mainline Klipper on the mainboard MCU. `config/printer.cfg` starts from the
+  Rappetor mainline `printer.cfg`; the stock toolhead sections are removed and
+  the tool sections are placeholders.
 - Klipper `klipper-toolchanger` plugin for tool change and calibration macros.
   Docks and paths are tuned in `toolchanger.cfg`.
 - Slicer: OrcaSlicer with a five-tool profile.
