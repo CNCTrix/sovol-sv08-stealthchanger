@@ -36,9 +36,10 @@ questions are in `docs/build.md`.
     Z. `[tools_calibrate]` and `calibrate_offsets.cfg` are not used, because
     Axiscope and the plugin's file both register the `probe_multi_axis` chip;
   - cable management: each tool umbilical carries a 0.3 x 3 mm flat spring
-    steel strip, cut to length. The Cartographer cable takes a drag chain or the
-    same umbilical style, and that choice is still open.
-- `docs/references.md` lists the 18 sources, read and noted.
+    steel strip, cut to length. The Cartographer cable has its own umbilical on
+    the shuttle, held by the cekim-git CNCShuttleMount usermod, with a 1 mm
+    piano wire arc of 62 mm to keep it off the bed.
+- `docs/references.md` lists the 19 sources, read and noted.
 - Work goes through the GitHub repository only. A cloud session edits and pushes
   through the GitHub API; the local clone is not needed for that.
 
@@ -47,12 +48,15 @@ questions are in `docs/build.md`.
 - No Klipper config files yet. `config/` does not exist.
 - Eight open items in `docs/build.md`: bed spacer height, power budget, belt
   length and type, OptoTap logic level and probe pin, the sexball switch pin
-  and positions, the Cartographer cable route (drag chain or umbilical), CAN
-  termination, and where the Axiscope offsets are entered.
+  and positions, whether the CNC shuttle mount blocks the per-tool OptoTap
+  trigger, CAN termination, and where the Axiscope offsets are entered.
+- The CNC shuttle mount replaces the CNC optoTap trigger with a printed plate.
+  Its readme says the trigger is no longer used. This needs a check against the
+  per-tool OptoTap plan before the mount is printed.
 - Power risk: five hotends at up to 5 A each is 25 A at 24 V, and the
   LRS-350-24 gives 14.6 A at 24 V. Not checked with PowerCalc yet.
-- No source was read for the Fysetc CNC Shuttle or the OptoTap. The
-  chirpy2605 diff link has no stated purpose yet.
+- No source was read for the Fysetc CNC Shuttle or the OptoTap. The chirpy2605
+  diff link has no stated purpose yet.
 - The cloud session cannot see `G:\Projects`; `/mnt/g` and `/g` do not exist
   there. Clone with the command in `README.md` when a session runs on the PC.
 - No hardware has been touched. Nothing here has been tested on a printer.

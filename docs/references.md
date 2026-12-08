@@ -12,6 +12,10 @@ project claims.
   probe.
 - <https://github.com/DraftShift/StealthChanger> — CAD and printed parts for
   the toolchanger.
+- <https://github.com/DraftShift/StealthChanger/tree/main/UserMods/cekim-git/CNCShuttleMount>
+  — v1.2 Beacon/Cartographer mount for a Fysetc or LDO CNC shuttle with a top
+  brace. Several PCB leg heights, optional rear cable support, and a printed
+  plate that replaces the CNC optoTap trigger. Needs one M3x3x5 heat-set insert.
 - <https://github.com/DraftShift/ModularDock> — dock CAD and the assembly
   guide PDF.
 - <https://github.com/DraftShift/CableManagement> — umbilical, backpack and
