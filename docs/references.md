@@ -1,0 +1,64 @@
+# References
+
+Sources used for this build. A note says what the link gives, not what this
+project claims.
+
+## Stealthchanger system
+
+- <https://stealthchanger.com> — main documentation. Covers the Shuttle and
+  Backplate, Modular Dock, cable management (umbilical, Fanny Pack for the
+  distribution board, wire duct), toolhead guides including Dragonburner, and
+  the calibration tools. The constrained toolhead motion also works as a TAP
+  probe.
+- <https://github.com/DraftShift/StealthChanger> — CAD and printed parts for
+  the toolchanger.
+- <https://github.com/DraftShift/ModularDock> — dock CAD and the assembly
+  guide PDF.
+- <https://github.com/DraftShift/CableManagement> — umbilical and mounting
+  parts.
+
+## SV08 conversions
+
+- <https://github.com/game8078/SV08-Stealthchanger> — full step list for the
+  SV08: 420 mm 2020 top rail for the docks, 9.5 mm bed spacers, second power
+  supply, mainline Klipper, CAN setup, longer belts, toolheads, docks, then
+  tuning. Links the Rappetor mainline project and the Esoterical CAN guide.
+- <https://teachingtechyt.github.io/sv08toolchanger.html> — build series with
+  bills of material: LRS-350-24 supply replacement, ModularDock with SV08
+  parts, mainline Klipper and toolchanger plugin, OrcaSlicer profile, and dock
+  path tuning in `toolchanger.cfg` (`params_safe_y`, `params_close_y`,
+  `params_changer_sc_path`, `params_dock_modular_path`).
+- <https://github.com/robandwend/SV08-MultiHead-Conversion> — hardware files
+  for a multi-head SV08, with the standard SV08 toolheads. Notes a 15 mm bed
+  raise, sexball calibration with `TOOL_CALIBRATE_TOOL_OFFSET`, and links an
+  active Klipper config at <https://github.com/robandwend/sv08-klipper>.
+
+## Electronics
+
+- <https://wiki.fysetc.com/docs/hexa_distro_fusion> — Hexa Distro Fusion:
+  6 CAN connectors with STM32F072 USB-to-CAN bridge, 6 USB 2.0 ports on a
+  USB2517 hub, 6 x 24 V outputs at 7.5 A each (25 A total), 4 ADC inputs,
+  14 IO, 24 V to 5 V at 3 A. Input 11-24 V. 120 ohm termination by default,
+  removed at JP1. 5 V source jumper: USB 5 V to flash, DC 5 V to run. DIN
+  mount STL is linked.
+- <https://neo.bttwiki.com/en/docs/board-docs/ebb-series/ebb-36/> — EBB36 V1.2:
+  STM32G0B1CBT6, 12-24 V in at 6 A, 5 A hotend output, ADXL345, TMC2209,
+  CAN or USB.
+- <https://wiki.sovol3d.com/en/SV08> — stock SV08 files, firmware and images,
+  the open source repository link, OrcaSlicer profiles, and maintenance
+  tutorials.
+
+## Toolhead parts
+
+- <https://github.com/Annex-Engineering/Sherpa_Mini-Extruder> — extruder CAD
+  and assembly for the five Sherpa Mini units.
+
+## Other
+
+- <https://github.com/chirpy2605/voron/diffs/...> — a diff on the chirpy2605
+  Voron repository, from a pull request by MartijnGevaert. Purpose for this
+  build is not clear yet. **To check**: open the pull request and state what
+  the change is.
+- Rappetor mainline Klipper: <https://github.com/Rappetor/Sovol-SV08-Mainline>
+- CAN setup guide: <https://canbus.esoterical.online/>
+- DraftShift power calculator: <https://github.com/DraftShift/PowerCalc>
