@@ -18,14 +18,16 @@ Updated: 2026-12-08
   `G:\Projects\sovol-sv08-stealthchanger`.
 - `README.md` gives the page title and the clone command. `.gitignore` matches
   the shared CNCTrix one and ignores `_backups/`.
+- Work goes through the GitHub repository only for now. A cloud session edits
+  and pushes through the GitHub API; the local clone is not needed for that.
 
 ## Bugs / known gaps
 
 - Scope is not set. The repository has no configs, notes, BOM or measurements.
 - No source has been read for the stock SV08 config, the Stealthchanger design
   or its toolchanger macros, so no value here is verified.
-- The local clone `G:\Projects\sovol-sv08-stealthchanger` does not exist yet.
-  Create it with the `git clone` command in `README.md`.
+- The cloud session cannot see `G:\Projects`; `/mnt/g` and `/g` do not exist
+  there. Clone with the command in `README.md` when a session runs on the PC.
 - No hardware has been touched. Nothing in this repository has been tested on a
   printer.
 
