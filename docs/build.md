@@ -47,7 +47,7 @@ for this machine. A choice marked **To confirm** is not checked yet.
 ## Cartographer (USB)
 
 - Cartographer V4, USB version, on the Fysetc CNC Shuttle. It is not per tool.
-  The bed mesh comes from this probe.
+  It is the probe for Z offset, QGL and the bed mesh.
 - The V4 uses an STM32G431 and ships with USB firmware. If this unit was already
   switched to CAN, switch it back to USB first, or it will not appear on USB.
 - Klipper: an `[mcu cartographer]` section with `serial:` and not
@@ -70,20 +70,27 @@ for this machine. A choice marked **To confirm** is not checked yet.
 | Extruder | Sherpa Mini, five units |
 | Hotend | Bambu Lab X1C clone V2 |
 | Toolhead board | Bigtreetech EBB36 V1.2, no MAX31865, five units |
-| Probe | OptoTap PCB, one per tool |
+| Dock sensor | OptoTap PCB, one per tool |
 
 EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
 5 A hotend port, ADXL345 accelerometer, TMC2209 driver, CAN or USB.
 
-- Each OptoTap connects to the probe input of its own EBB36.
+- Each OptoTap connects to an input of its own EBB36. It reports that the tool
+  is seated, it is not a Z probe.
 - **To confirm**: the OptoTap logic level is set to match the EBB36 input.
 
-## Probes and calibration
+## Probes and sensors
 
-- Bed mesh: the Cartographer V4 on the shuttle, over USB. One probe for all
-  five tools.
-- Tool Z probing: one OptoTap PCB per tool, on that tool's EBB36 probe input.
-  Each `[tool]` gets a `tool_probe`, so Z homing uses the tool that is picked.
+- The Cartographer V4 on the shuttle, over USB, is the Z probe: Z offset, the
+  gantry level (QGL) and the bed mesh. One probe, shared by all five tools.
+- The OptoTap PCBs are not Z probes. Each one checks docking and undocking: the
+  trigger on the shuttle shows the tool is fully seated. The signal goes to that
+  tool's EBB36 and becomes the `detection_pin` of its `[tool]`, so the plugin can
+  verify a pickup (`verify_tool_pickup`) and refuse a tool that is not there.
+- **To confirm**: the `detection_pin` polarity. The plugin reads a triggered pin
+  as absent, and the opto trigger sits on the shuttle, so the pin may need a `!`.
+- **To confirm**: the stock SV08 gantry runs `quad_gantry_level` in the mainline
+  config. If it uses `z_tilt` instead, QGL is not the right section.
 - XY alignment: Axiscope (nic335), a camera and web interface for the
   toolchanger plugin. Align T0 on the crosshair, capture, then align each other
   tool and it gives the XY offset. It needs Klipper, klipper-toolchanger,
@@ -91,8 +98,8 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
   systemd service and appears in Mainsail, on port 3000.
 - Camera: build the OV9726 module with four LEDs from the Printables parts, or
   buy the assembled CXC unit from Ember Prototypes.
-- Z reference: an endstop switch at a known position. Axiscope can use it for
-  automatic Z with an `[axiscope]` section: `pin`, `zswitch_x_pos`,
+- Z offset between tools: an endstop switch at a known position. Axiscope can use
+  it for automatic Z with an `[axiscope]` section: `pin`, `zswitch_x_pos`,
   `zswitch_y_pos`, `zswitch_z_pos`, `lift_z`, speeds and gcode hooks. That is
   the sexball probe: M5 threaded ball on a shaft, LDO/HartK Z endstop PCB and an
   endstop block. The robandwend SV08 build moves the bed forward 5 mm for it.
@@ -131,8 +138,8 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
 - Hexa in a backpack position on the rear of the frame. The DraftShift Fanny
   Pack is the standard holder, with a wire duct to the electronics bay.
 - **To check**: the mount replaces the CNC optoTap trigger with a printed top
-  plate, and its readme says the trigger is no longer used. Confirm that this
-  does not stop the OptoTap on each tool from working.
+  plate, and its readme says the trigger is no longer used. The per-tool OptoTap
+  needs that trigger, so confirm the plate still triggers it.
 
 ## Toolchanger hardware
 
@@ -158,8 +165,11 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
 1. Bed spacer height, measured on this printer.
 2. Power budget for five hotends on one 350 W supply.
 3. Belt length and type.
-4. OptoTap logic level, and its probe pin on the EBB36.
+4. OptoTap logic level, its input pin on the EBB36, and the `detection_pin`
+   polarity.
 5. The sexball switch pin and its three `zswitch` positions.
-6. Does the CNC shuttle mount block the per-tool OptoTap trigger?
+6. The CNC shuttle mount replaces the CNC optoTap trigger with a printed plate.
+   The per-tool OptoTap needs a trigger on the shuttle, so check that the plate
+   still triggers it, or keep the metal trigger.
 7. CAN termination on the Hexa with one connector free.
 8. Where the Axiscope offsets are entered: by the tool, or by hand.
