@@ -61,15 +61,37 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
 
 ## Probes and calibration
 
-- One Cartographer V4, CAN version, mounted on the Fysetc CNC Shuttle. It is not
-  per tool. Bed mesh comes from this probe.
-- Five OptoTap PCBs, one per toolhead, wired to the EBB36 boards.
-- Klipper needs two roles: the shuttle probe for the bed mesh, and the tool probe
-  for the Z offset of each tool. `TOOL_CALIBRATE_TOOL_OFFSET` from the
-  toolchanger plugin compares a tool probe against the shuttle probe, so both
-  are needed for five nozzles.
-- **To confirm**: which probe is the reference for `z_offset`, and the order of
-  the tool offset calibration.
+- Bed mesh: the Cartographer V4 on the shuttle. One probe for all five tools.
+- Tool Z probing: one OptoTap PCB per tool, on that tool's EBB36 probe input.
+  Each `[tool]` gets a `tool_probe`, so Z homing uses the tool that is picked.
+- XY alignment: Axiscope (nic335), a camera and web interface for the
+  toolchanger plugin. Align T0 on the crosshair, capture, then align each other
+  tool and it gives the XY offset. It needs Klipper, klipper-toolchanger,
+  Moonraker, a camera in Crowsnest and Mainsail, and SSH. It installs as a
+  systemd service and appears in Mainsail, on port 3000.
+- Camera: build the OV9726 module with four LEDs from the Printables parts, or
+  buy the assembled CXC unit from Ember Prototypes.
+- Z reference: an endstop switch at a known position. Axiscope can use it for
+  automatic Z with an `[axiscope]` section: `pin`, `zswitch_x_pos`,
+  `zswitch_y_pos`, `zswitch_z_pos`, `lift_z`, speeds and gcode hooks. That is
+  the sexball probe: M5 threaded ball on a shaft, LDO/HartK Z endstop PCB and an
+  endstop block. The robandwend SV08 build moves the bed forward 5 mm for it.
+- Contact calibration, the other route: `[tools_calibrate]` from
+  klipper-toolchanger, with the sexball as its probe.
+  `TOOL_LOCATE_SENSOR` finds the probe for T0, `TOOL_CALIBRATE_TOOL_OFFSET`
+  measures every other tool against it, and `TOOL_CALIBRATE_PROBE_OFFSET` gives
+  the nozzle to probe distance. A sexball microswitch is normally open, so the
+  pin needs inversion.
+- **Important**: do not load Axiscope and the plugin's `calibrate_offsets.cfg`
+  together. Both register the `probe_multi_axis` chip and Klipper stops with
+  "Duplicate chip name 'probe_multi_axis'".
+- Offsets live per tool as `gcode_x_offset`, `gcode_y_offset` and
+  `gcode_z_offset` in `[tool]`. Since plugin version 2025.12.26 these use a
+  dedicated transform, not user G-code offsets.
+- **To confirm**: which route is the master — Axiscope for XY plus the sexball
+  for Z, `[tools_calibrate]` for XYZ, or Axiscope for both. Only one may load.
+- **To confirm**: does Axiscope write the tool offsets itself, or are the
+  numbers copied into `toolchanger.cfg`?
 
 ## Toolchanger hardware
 
@@ -97,4 +119,5 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
 3. Power budget for five hotends on one 350 W supply.
 4. Belt length and type.
 5. Cartographer power source on the shuttle.
-6. OptoTap logic level and the probe reference order.
+6. OptoTap logic level, and its probe pin on the EBB36.
+7. Which calibration route loads: Axiscope, or `[tools_calibrate]`.

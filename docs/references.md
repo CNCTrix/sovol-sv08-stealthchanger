@@ -48,6 +48,23 @@ project claims.
   the open source repository link, OrcaSlicer profiles, and maintenance
   tutorials.
 
+## Tool offset calibration
+
+- <https://github.com/nic335/Axiscope> — camera-based XY alignment for the
+  toolchanger plugin. Web interface on port 3000, systemd service, Moonraker
+  integration. Optional automatic Z from an endstop switch through an
+  `[axiscope]` section. Camera is a DIY OV9726 and four LED build, or the
+  assembled CXC unit. Warns that it clashes with the plugin's
+  `calibrate_offsets.cfg` over the `probe_multi_axis` chip name.
+- <https://stealthchanger.com/hardware/guides/calibration_tools/1_sexball/> —
+  sexball probe: M5 threaded ball on a shaft, LDO/HartK Z endstop PCB, endstop
+  block. The parts come in the LDO StealthChanger Base Kit.
+- <https://github.com/viesturz/klipper-toolchanger> — the toolchanger plugin:
+  tools, offsets, rounded paths, tool probes. `tools_calibrate.md` covers
+  `[tools_calibrate]`, `TOOL_LOCATE_SENSOR`, `TOOL_CALIBRATE_TOOL_OFFSET` and
+  `TOOL_CALIBRATE_PROBE_OFFSET`. `toolchanger.md` lists the `[tool]` keys,
+  including `gcode_x_offset`, `tool_probe` and `params_*`.
+
 ## Toolhead parts
 
 - <https://github.com/Annex-Engineering/Sherpa_Mini-Extruder> — extruder CAD
@@ -60,5 +77,6 @@ project claims.
   build is not clear yet. **To check**: open the pull request and state what
   the change is.
 - Rappetor mainline Klipper: <https://github.com/Rappetor/Sovol-SV08-Mainline>
+- Axiscope camera holder: <https://www.printables.com/model/1099576-xy-nozzle-alignment-camera>
 - CAN setup guide: <https://canbus.esoterical.online/>
 - DraftShift power calculator: <https://github.com/DraftShift/PowerCalc>

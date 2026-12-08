@@ -30,18 +30,24 @@ questions are in `docs/build.md`.
   - one Cartographer V4, CAN version, on the Fysetc CNC Shuttle;
   - five OptoTap PCBs, one per Dragonburner tool, on the EBB36 probe inputs;
   - five Dragonburner tools with Sherpa Mini extruders and X1C clone V2
-    hotends; DraftShift ModularDock for the five docks.
-- `docs/references.md` lists the 13 sources, read and noted.
+    hotends; DraftShift ModularDock for the five docks;
+  - tool offsets with Axiscope (camera, XY) and a sexball probe on a Z endstop
+    switch. Axiscope and the plugin's `calibrate_offsets.cfg` cannot both load,
+    because both register the `probe_multi_axis` chip.
+- `docs/references.md` lists the 16 sources, read and noted.
 - Work goes through the GitHub repository only. A cloud session edits and pushes
   through the GitHub API; the local clone is not needed for that.
 
 ## Bugs / known gaps
 
 - No Klipper config files yet. `config/` does not exist.
-- Six open items in `docs/build.md`: CAN layout on the Hexa (one bus or six
+- Seven open items in `docs/build.md`: CAN layout on the Hexa (one bus or six
   channels), bed spacer height, power budget, belt length and type,
-  Cartographer power source on the shuttle, OptoTap logic level and probe
-  reference order.
+  Cartographer power source on the shuttle, OptoTap logic level and probe pin,
+  and which calibration route loads.
+- Not confirmed: whether Axiscope writes the tool offsets itself, or the numbers
+  are copied into `toolchanger.cfg`. Read Axiscope's Moonraker calls before
+  writing the tool section.
 - Power risk: five hotends at up to 5 A each is 25 A at 24 V, and the
   LRS-350-24 gives 14.6 A at 24 V. Not checked with PowerCalc yet.
 - No source was read for the Fysetc CNC Shuttle or the OptoTap. The
