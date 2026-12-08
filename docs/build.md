@@ -59,6 +59,9 @@ for this machine. A choice marked **To confirm** is not checked yet.
   Beacon/Cartographer mount for a Fysetc or LDO CNC shuttle with a top brace. It
   offers several PCB leg heights and an optional rear support for the cable.
   It needs one M3x3x5 heat-set insert, not the Voron M3x4.5x5.
+- **To confirm**: the KTC-easy example for a Cartographer on the shuttle uses a
+  `[scanner]` section with `canbus_uuid:`. This unit is on USB, so it needs
+  `serial:` instead. Check that the plugin accepts that.
 - **To confirm**: plug into the Pi 5 directly or into a Hexa USB port. The cable
   in the box is 1.8 m.
 
@@ -78,6 +81,9 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
 - Each OptoTap connects to an input of its own EBB36. It reports that the tool
   is seated, it is not a Z probe.
 - **To confirm**: the OptoTap logic level is set to match the EBB36 input.
+- **To confirm**: the thermistor type of the X1C clone V2, and the gear ratio and
+  `rotation_distance` of the Sherpa Mini. The tool files use the values from the
+  KTC-easy example and mark them.
 
 ## Probes and calibration
 
@@ -86,40 +92,37 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
 - The OptoTap PCBs are not Z probes. Each one checks docking and undocking: the
   trigger on the shuttle shows the tool is fully seated. The signal goes to that
   tool's EBB36 and becomes the `detection_pin` of its `[tool]`, so the plugin can
-  verify a pickup (`verify_tool_pickup`) and refuse a tool that is not there.
+  verify a pickup (`require_tool_present: True` and the `verify:1` step in the
+  pickup path) and refuse a tool that is not there.
 - **To confirm**: the `detection_pin` polarity. The plugin reads a triggered pin
   as absent, and the opto trigger sits on the shuttle, so the pin may need a `!`.
 - The gantry level is `[quad_gantry_level]`. The mainline config has four Z
   motors (`stepper_z` to `stepper_z3`) and no `z_tilt`, so QGL is correct.
-- XY alignment: Axiscope (nic335), a camera and web interface for the
-  toolchanger plugin. Align T0 on the crosshair, capture, then align each other
+- XY alignment: Axiscope (nic335), a camera and web interface for
+  klipper-toolchanger. Align T0 on the crosshair, capture, then align each other
   tool and it gives the XY offset. It needs Klipper, klipper-toolchanger,
   Moonraker, a camera in Crowsnest and Mainsail, and SSH. It installs as a
   systemd service and appears in Mainsail, on port 3000.
 - Camera: build the OV9726 module with four LEDs from the Printables parts, or
   buy the assembled CXC unit from Ember Prototypes.
-- Z reference: an endstop switch at a known position. Axiscope can use it for
-  automatic Z with an `[axiscope]` section: `pin`, `zswitch_x_pos`,
-  `zswitch_y_pos`, `zswitch_z_pos`, `lift_z`, speeds and gcode hooks. That is
-  the sexball probe: M5 threaded ball on a shaft, LDO/HartK Z endstop PCB and an
-  endstop block. The robandwend SV08 build moves the bed forward 5 mm for it.
-- Chosen route: Axiscope for XY, the sexball for Z. The sexball switch is the
-  endstop pin in `[axiscope]`, so Axiscope does the Z calibration for all five
-  tools as well as the XY numbers.
+- Z reference: the sexball probe. M5 threaded ball on a shaft, LDO/HartK Z
+  endstop PCB and an endstop block. The robandwend SV08 build moves the bed
+  forward 5 mm for it.
+- Chosen route: Axiscope for XY and the sexball for Z, through the `[axiscope]`
+  section in `printer.cfg` (`pin` and the three `zswitch_*_pos` values).
+  Axiscope does the Z calibration for all five tools as well as the XY numbers.
 - The sexball microswitch is normally open, so its pin needs the pullup and the
   inversion (`^!`).
-- Do not load the plugin's `calibrate_offsets.cfg` or `[tools_calibrate]`. That
-  contact route is not used, so `TOOL_LOCATE_SENSOR`, `TOOL_CALIBRATE_TOOL_OFFSET`
-  and `TOOL_CALIBRATE_PROBE_OFFSET` stay out. Both files register the
-  `probe_multi_axis` chip, as Axiscope does, and Klipper stops with
-  "Duplicate chip name 'probe_multi_axis'" when two load.
+- `[tools_calibrate]` and `calibrate-offsets.cfg` stay out of this config, and
+  the include file says why: Axiscope and that file both use the
+  `probe_multi_axis` chip, and Klipper stops with "Duplicate chip name" when two
+  load. The Axiscope README gives the same fix.
 - Offsets live per tool as `gcode_x_offset`, `gcode_y_offset` and
-  `gcode_z_offset` in `[tool]`. Since plugin version 2025.12.26 these use a
-  dedicated transform, not user G-code offsets.
+  `gcode_z_offset` in `[tool]`, with `SAVE_TOOL_PARAMETER` to keep them.
 - **To confirm**: which mainboard pin the sexball switch uses, and the three
   values `zswitch_x_pos`, `zswitch_y_pos` and `zswitch_z_pos` for it.
 - **To confirm**: does Axiscope write the tool offsets itself, or are the
-  numbers copied into `toolchanger.cfg`? The page shows the offset and does not
+  numbers copied into the tool files? The page shows the offset and does not
   say that it saves it.
 
 ## Cable management
@@ -155,11 +158,34 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
 ## Software
 
 - Mainline Klipper on the mainboard MCU. `config/printer.cfg` starts from the
-  Rappetor mainline `printer.cfg`; the stock toolhead sections are removed and
-  the tool sections are placeholders.
-- Klipper `klipper-toolchanger` plugin for tool change and calibration macros.
-  Docks and paths are tuned in `toolchanger.cfg`.
-- Slicer: OrcaSlicer with a five-tool profile.
+  Rappetor mainline `printer.cfg`; the stock toolhead sections are removed.
+- Tool changing: `klipper-toolchanger-easy` (KTC-easy), the fork by jwellman80
+  that the Stealthchanger docs use. Install it on the host, not from this repo:
+
+      cd ~/ && git clone https://github.com/jwellman80/klipper-toolchanger-easy.git
+      cd ~/klipper-toolchanger-easy && ./install.sh
+
+  At the prompt, choose 2: `I will use a shuttle mounted
+  Beacon/Cartographer/Eddy/etc as my Z probe`. Choice 1 is for TAP on each tool.
+- The installer makes `~/printer_data/config/toolchanger/` with
+  `readonly-configs/` (symlinked macros) and `tools/`. This repository keeps the
+  files it owns in `config/toolchanger/`: `toolchanger-include.cfg`,
+  `toolchanger-config.cfg` and `tools/T0.cfg` to `T4.cfg`.
+- `printer.cfg` includes `toolchanger/toolchanger-include.cfg`. That is our own
+  copy of the plugin's include list, because `calibrate-offsets.cfg` must stay
+  out. `tool_detection.cfg` stays out too: it is for TAP, and this printer
+  probes on the shuttle.
+- KTC-easy needs `[force_move] enable_force_move: True`. Both that and
+  `[rounded_path]` are in `toolchanger-config.cfg`.
+- The plugin has its own homing: Y first, so the umbilical clears the X rail.
+  `homing_override_config` is set for sensorless X and Y, as the stock SV08 uses.
+  The stock config has no X or Y endstop switch.
+- Add a Moonraker update manager entry for the plugin, as the install page shows,
+  so it can update itself.
+- Slicer: OrcaSlicer with a five-tool profile. KTC-easy expects the tool change
+  G-code to set the new tool temperature (`M104 S{temperature[next_extruder]}
+  T[next_extruder]`) and a `VERIFY_TOOL_DETECTED ASYNC=1` in the after-layer
+  G-code.
 
 ## Open items
 
@@ -173,3 +199,5 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
    place. The mount was made to replace that trigger.
 7. CAN termination on the Hexa with one connector free.
 8. Where the Axiscope offsets are entered: by the tool, or by hand.
+9. The Cartographer is on USB. Check that KTC-easy and the `[scanner]` section
+   take a `serial:` value.
