@@ -21,6 +21,14 @@ questions are in `docs/build.md`.
   default branch `main`, with GPL-3.0.
 - `AGENTS.md` comes from `AGENTS-TEMPLATE.md` in `CNCTrix/CNCTrix`, with every
   placeholder replaced. `.gitignore` matches the shared CNCTrix one.
+- `config/printer.cfg` starts from the Rappetor mainline `printer.cfg`. The
+  mainboard motion, the four Z motors, `[quad_gantry_level]`, the bed and the
+  fans are kept. The stock `extra_mcu` and every pin on it are removed, because
+  five EBB36 boards replace the stock toolhead board. It is checked for
+  duplicate sections (34, none) and for tab characters (none). No Klipper has
+  parsed it.
+- The mainline config uses `quad_gantry_level` with four Z steppers, not
+  `z_tilt`. So QGL is the right section for this gantry.
 - `docs/build.md` holds the build specification. Decided by the user:
   - the stock SV08 mainboard stays and is the main MCU; only the CB1 and eMMC
     go;
@@ -51,13 +59,15 @@ questions are in `docs/build.md`.
 
 ## Bugs / known gaps
 
-- No Klipper config files yet. `config/` does not exist.
+- `config/printer.cfg` will not start. It includes `toolchanger.cfg` and needs
+  `cartographer.cfg` for the Z endstop, and neither exists. It also has no
+  `[extruder]`, because the five tools are not written yet.
+- `config/printer.cfg` keeps the stock `[mcu]` serial placeholder and the stock
+  X/Y sensorless homing values. Both need checking against the real machine.
 - Eight open items in `docs/build.md`: bed spacer height, power budget, belt
   length and type, OptoTap level and `detection_pin` polarity, the sexball
   switch pin and positions, whether the CNC mount fits around the metal opto
   trigger, CAN termination, and where the Axiscope offsets are entered.
-- Not checked: whether the mainline SV08 config uses `quad_gantry_level` (four
-  motors) or `z_tilt`.
 - Power risk: five hotends at up to 5 A each is 25 A at 24 V, and the
   LRS-350-24 gives 14.6 A at 24 V. Not checked with PowerCalc yet.
 - No source was read for the Fysetc CNC Shuttle or the OptoTap. The chirpy2605
@@ -68,9 +78,7 @@ questions are in `docs/build.md`.
 
 ## Next step
 
-Next: add `config/` with the mainline Klipper base from
-`Rappetor/Sovol-SV08-Mainline` for the stock mainboard, then a
-`toolchanger.cfg` skeleton with five tools, five CAN UUIDs, one Cartographer
-USB serial and five `detection_pin` entries left as placeholders. Get the stock
-`printer.cfg` from the printer, or from the Sovol or Rappetor repository, before
-writing those values.
+Next: write `config/cartographer.cfg` with `[mcu cartographer]` and a `serial:`
+placeholder, so the probe exists for the Z endstop. Then `config/toolchanger.cfg`
+with five tools, five CAN UUIDs and five `detection_pin` entries, and one
+`[extruder]` section per tool on its own EBB36.
