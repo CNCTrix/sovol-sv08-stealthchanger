@@ -79,7 +79,7 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
   is seated, it is not a Z probe.
 - **To confirm**: the OptoTap logic level is set to match the EBB36 input.
 
-## Probes and sensors
+## Probes and calibration
 
 - The Cartographer V4 on the shuttle, over USB, is the Z probe: Z offset, the
   gantry level (QGL) and the bed mesh. One probe, shared by all five tools.
@@ -98,8 +98,8 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
   systemd service and appears in Mainsail, on port 3000.
 - Camera: build the OV9726 module with four LEDs from the Printables parts, or
   buy the assembled CXC unit from Ember Prototypes.
-- Z offset between tools: an endstop switch at a known position. Axiscope can use
-  it for automatic Z with an `[axiscope]` section: `pin`, `zswitch_x_pos`,
+- Z reference: an endstop switch at a known position. Axiscope can use it for
+  automatic Z with an `[axiscope]` section: `pin`, `zswitch_x_pos`,
   `zswitch_y_pos`, `zswitch_z_pos`, `lift_z`, speeds and gcode hooks. That is
   the sexball probe: M5 threaded ball on a shaft, LDO/HartK Z endstop PCB and an
   endstop block. The robandwend SV08 build moves the bed forward 5 mm for it.
@@ -137,9 +137,9 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
   62 mm arc from the rear gantry to the X gantry, or a sleeve.
 - Hexa in a backpack position on the rear of the frame. The DraftShift Fanny
   Pack is the standard holder, with a wire duct to the electronics bay.
-- **To check**: the mount replaces the CNC optoTap trigger with a printed top
-  plate, and its readme says the trigger is no longer used. The per-tool OptoTap
-  needs that trigger, so confirm the plate still triggers it.
+- The mount's printed top plate replaces the CNC optoTap trigger, and this
+  build does not use that plate. The metal trigger stays, because the per-tool
+  OptoTap reads it.
 
 ## Toolchanger hardware
 
@@ -168,8 +168,7 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
 4. OptoTap logic level, its input pin on the EBB36, and the `detection_pin`
    polarity.
 5. The sexball switch pin and its three `zswitch` positions.
-6. The CNC shuttle mount replaces the CNC optoTap trigger with a printed plate.
-   The per-tool OptoTap needs a trigger on the shuttle, so check that the plate
-   still triggers it, or keep the metal trigger.
+6. Check that the CNC shuttle mount fits with the metal optoTap trigger still in
+   place. The mount was made to replace that trigger.
 7. CAN termination on the Hexa with one connector free.
 8. Where the Axiscope offsets are entered: by the tool, or by hand.
