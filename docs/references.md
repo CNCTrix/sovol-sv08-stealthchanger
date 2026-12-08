@@ -70,15 +70,29 @@ project claims.
   integration. Optional automatic Z from an endstop switch through an
   `[axiscope]` section. Camera is a DIY OV9726 and four LED build, or the
   assembled CXC unit. Warns that it clashes with the plugin's
-  `calibrate_offsets.cfg` over the `probe_multi_axis` chip name.
+  `calibrate-offsets.cfg` over the `probe_multi_axis` chip name, and says to
+  remove that include. KTC-easy adds the include itself, so this build uses its
+  own include list without it.
 - <https://stealthchanger.com/hardware/guides/calibration_tools/1_sexball/> —
   sexball probe: M5 threaded ball on a shaft, LDO/HartK Z endstop PCB, endstop
   block. The parts come in the LDO StealthChanger Base Kit.
-- <https://github.com/viesturz/klipper-toolchanger> — the toolchanger plugin:
-  tools, offsets, rounded paths, tool probes. `tools_calibrate.md` covers
-  `[tools_calibrate]`, `TOOL_LOCATE_SENSOR`, `TOOL_CALIBRATE_TOOL_OFFSET` and
-  `TOOL_CALIBRATE_PROBE_OFFSET`. `toolchanger.md` lists the `[tool]` keys,
-  including `gcode_x_offset`, `tool_probe` and `params_*`.
+- <https://github.com/jwellman80/klipper-toolchanger-easy> — KTC-easy, the
+  fork that the Stealthchanger docs use and that this build runs. `install.sh`
+  links the Python modules and macros, then asks for the Z probe: TAP per tool,
+  or a probe on the shuttle. Tool files live in `toolchanger/tools/Tn.cfg` and
+  hold `[mcu]`, `[extruder]`, `[tmc2209]`, `[heater_fan]`, `[fan_generic]`,
+  `[tool]` and `[gcode_macro Tn]`. `[tool_probe]` is for TAP only;
+  `detection_pin` in `[tool]` is the presence switch for other probes.
+- <https://stealthchanger.com/software/ktc-easy/install> — install page: clone
+  and `./install.sh`, the file layout under `~/printer_data/config/toolchanger/`,
+  the `[include toolchanger/readonly-configs/toolchanger-include.cfg]` line, and
+  the Moonraker update manager entry.
+- <https://github.com/viesturz/klipper-toolchanger> — the upstream plugin that
+  KTC-easy forks: tools, offsets, rounded paths, tool probes.
+  `tools_calibrate.md` covers `[tools_calibrate]`, `TOOL_LOCATE_SENSOR`,
+  `TOOL_CALIBRATE_TOOL_OFFSET` and `TOOL_CALIBRATE_PROBE_OFFSET`.
+  `toolchanger.md` lists the `[tool]` keys, including `gcode_x_offset`,
+  `tool_probe` and `params_*`.
 
 ## Toolhead parts
 
