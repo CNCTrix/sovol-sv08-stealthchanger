@@ -45,7 +45,7 @@ questions are in `docs/build.md`.
     steel strip, cut to length. The Cartographer cable has its own umbilical on
     the shuttle, held by the cekim-git CNCShuttleMount usermod, with a 1 mm
     piano wire arc of 62 mm to keep it off the bed.
-- `docs/references.md` lists the 19 sources, read and noted.
+- `docs/references.md` holds 23 links in 22 entries, read and noted.
 - Work goes through the GitHub repository only. A cloud session edits and pushes
   through the GitHub API; the local clone is not needed for that.
 
