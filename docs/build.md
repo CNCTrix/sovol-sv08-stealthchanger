@@ -50,18 +50,31 @@ for this machine. A choice marked **To confirm** is not checked yet.
   It is the probe for Z offset, QGL and the bed mesh.
 - The V4 uses an STM32G431 and ships with USB firmware. If this unit was already
   switched to CAN, switch it back to USB first, or it will not appear on USB.
-- Klipper: an `[mcu cartographer]` section with `serial:` and not
-  `canbus_uuid:`. Find the value with `ls /dev/serial/by-id/`; it starts with
-  `usb-Cartographer_`.
+- In `config/cartographer.cfg`: `[mcu cartographer]` with `serial:` and the
+  `canbus_uuid:` line commented out, then `[cartographer]` with the offsets,
+  `[bed_mesh]`, and the MCU temperature sensor.
+- A USB probe and a CAN probe differ only in the transport. Klipper's `[mcu]`
+  block takes `serial:` for USB and `canbus_uuid:` for CAN, so the plugin needs
+  no USB option of its own. The KTC-easy example for a probe on the shuttle
+  shows `canbus_uuid:` because that probe was on CAN.
+- The serial comes from `ls /dev/serial/by-id/`; it starts with
+  `usb-cartographer_cartographer_`.
+- The plugin is `cartographer3d-plugin`. It uses `[cartographer]`. The older
+  plugin used `[scanner]`, and the current docs say to remove every `[scanner]`
+  section, so this build has none.
+- The probe sections must load before `[stepper_z]`, or Klipper stops with
+  "Unknown pin chip name 'probe'". The include sits near the top of
+  `printer.cfg`.
+- `[stepper_z]` needs `homing_retract_dist: 0` and no `position_endstop`. Both
+  are set. The stock SV08 config had 5.0.
 - The probe takes 5 V from the USB port, so it needs no 24 V feed and is not a
   CAN node.
 - Mount: the DraftShift usermod `UserMods/cekim-git/CNCShuttleMount`, v1.2. A
   Beacon/Cartographer mount for a Fysetc or LDO CNC shuttle with a top brace. It
   offers several PCB leg heights and an optional rear support for the cable.
   It needs one M3x3x5 heat-set insert, not the Voron M3x4.5x5.
-- **To confirm**: the KTC-easy example for a Cartographer on the shuttle uses a
-  `[scanner]` section with `canbus_uuid:`. This unit is on USB, so it needs
-  `serial:` instead. Check that the plugin accepts that.
+- **To confirm**: the `x_offset` and `y_offset` from the nozzle tip to the centre
+  of the coil, and the mesh area, on this machine.
 - **To confirm**: plug into the Pi 5 directly or into a Hexa USB port. The cable
   in the box is 1.8 m.
 
@@ -159,6 +172,7 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
 
 - Mainline Klipper on the mainboard MCU. `config/printer.cfg` starts from the
   Rappetor mainline `printer.cfg`; the stock toolhead sections are removed.
+- Probe: `config/cartographer.cfg`, included before `[stepper_z]`.
 - Tool changing: `klipper-toolchanger-easy` (KTC-easy), the fork by jwellman80
   (averen) that the Stealthchanger docs use. Its overview is
   <https://stealthchanger.com/software/ktc-easy/>.
@@ -210,5 +224,3 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
    place. The mount was made to replace that trigger.
 7. CAN termination on the Hexa with one connector free.
 8. Where the Axiscope offsets are entered: by the tool, or by hand.
-9. The Cartographer is on USB. Check that KTC-easy and the `[scanner]` section
-   take a `serial:` value.
