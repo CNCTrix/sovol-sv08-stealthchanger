@@ -27,24 +27,24 @@ questions are in `docs/build.md`.
   - Pi 5 with a 2.5" SSD is the host, linked to the mainboard by USB;
   - stock SV08 supply for main power, LRS-350-24 for the Hexa Distro Fusion;
   - Hexa in a backpack position, feeding five EBB36 V1.2 toolboards by CAN;
-  - one Cartographer V4, CAN version, on the Fysetc CNC Shuttle;
+  - one Cartographer V4, USB version, on the Fysetc CNC Shuttle, so it is not
+    a CAN node;
   - five OptoTap PCBs, one per Dragonburner tool, on the EBB36 probe inputs;
   - five Dragonburner tools with Sherpa Mini extruders and X1C clone V2
     hotends; DraftShift ModularDock for the five docks;
   - tool offsets with Axiscope (camera, XY) and a sexball probe on a Z endstop
     switch. Axiscope and the plugin's `calibrate_offsets.cfg` cannot both load,
     because both register the `probe_multi_axis` chip.
-- `docs/references.md` lists the 16 sources, read and noted.
+- `docs/references.md` lists the 18 sources, read and noted.
 - Work goes through the GitHub repository only. A cloud session edits and pushes
   through the GitHub API; the local clone is not needed for that.
 
 ## Bugs / known gaps
 
 - No Klipper config files yet. `config/` does not exist.
-- Seven open items in `docs/build.md`: CAN layout on the Hexa (one bus or six
-  channels), bed spacer height, power budget, belt length and type,
-  Cartographer power source on the shuttle, OptoTap logic level and probe pin,
-  and which calibration route loads.
+- Seven open items in `docs/build.md`: bed spacer height, power budget, belt
+  length and type, OptoTap logic level and probe pin, which calibration route
+  loads, Cartographer USB port and cable route, CAN termination.
 - Not confirmed: whether Axiscope writes the tool offsets itself, or the numbers
   are copied into `toolchanger.cfg`. Read Axiscope's Moonraker calls before
   writing the tool section.
@@ -60,6 +60,6 @@ questions are in `docs/build.md`.
 
 Next: add `config/` with the mainline Klipper base from
 `Rappetor/Sovol-SV08-Mainline` for the stock mainboard, then a
-`toolchanger.cfg` skeleton with five tools and six CAN UUIDs left as
-placeholders. Get the stock `printer.cfg` from the printer, or from the Sovol
-or Rappetor repository, before writing those values.
+`toolchanger.cfg` skeleton with five tools, five CAN UUIDs and one Cartographer
+USB serial left as placeholders. Get the stock `printer.cfg` from the printer,
+or from the Sovol or Rappetor repository, before writing those values.

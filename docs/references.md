@@ -41,6 +41,15 @@ project claims.
   14 IO, 24 V to 5 V at 3 A. Input 11-24 V. 120 ohm termination by default,
   removed at JP1. 5 V source jumper: USB 5 V to flash, DC 5 V to run. DIN
   mount STL is linked.
+- <https://docs.cartographer3d.com/cartographer-probe/installation-and-setup/software-configuration/klipper-setup/>
+  — Cartographer Klipper setup. A USB probe uses `serial:` in
+  `[mcu cartographer]`, a CAN probe uses `canbus_uuid:`. The serial comes from
+  `ls /dev/serial/by-id/`.
+- <https://docs.cartographer3d.com/cartographer-probe/firmware/switching-protocols>
+  — switching a Cartographer between USB and CAN. The protocol is set by the
+  bootloader and the firmware. V4 ships with USB firmware; the reverse switch
+  needs the Katapult deployer or DFU recovery. A V4 is an STM32G431; a V3 is an
+  STM32F042.
 - <https://neo.bttwiki.com/en/docs/board-docs/ebb-series/ebb-36/> — EBB36 V1.2:
   STM32G0B1CBT6, 12-24 V in at 6 A, 5 A hotend output, ADXL345, TMC2209,
   CAN or USB.

@@ -28,20 +28,35 @@ for this machine. A choice marked **To confirm** is not checked yet.
   hotend. 5 x 5 A = 25 A at 24 V, and the LRS-350-24 gives 14.6 A at 24 V.
   Do not heat five hotends at the same time unless the numbers are checked with
   the DraftShift PowerCalc.
-- **To confirm**: where the Cartographer on the shuttle takes its power.
+- The Cartographer takes 5 V from its USB port. No 24 V feed to the probe.
 
 ## CAN network
 
-- All toolheads on CAN bus. No stock toolhead cable.
+- Five EBB36 toolboards on CAN bus. No stock toolhead cable. The Cartographer
+  is on USB, see below.
 - Pi 5 has no CAN port. The Hexa Distro Fusion works as a USB to CAN bridge, so
   the Pi 5 links to the Hexa by USB, and the Hexa links to the toolboards by CAN.
-- CAN nodes: five EBB36 toolboards plus one Cartographer. Six nodes on the six
-  Hexa CAN connectors.
+- CAN nodes: five EBB36 boards. One of the six Hexa CAN connectors stays free.
 - **To confirm**: those six connectors are one bus, or six separate channels.
-  One bus is the working assumption. Six channels would need six adapters.
-- 120 ohm termination at both ends of the bus. The Hexa has a 120 ohm resistor
-  by default, removed by cutting the trace at JP1. The EBB36 has a 120R jumper.
-- **To confirm**: node IDs and the UUID of each EBB36, plus the Cartographer.
+  One bus is the working assumption.
+- 120 ohm termination at both ends: the Hexa has a 120 ohm resistor by default,
+  removed at JP1; the last EBB36 uses its 120R jumper. The boards in the middle
+  of the chain stay without a terminator.
+- **To confirm**: node IDs and the UUID of each EBB36.
+
+## Cartographer (USB)
+
+- Cartographer V4, USB version, on the Fysetc CNC Shuttle. It is not per tool.
+  The bed mesh comes from this probe.
+- The V4 uses an STM32G431 and ships with USB firmware. If this unit was already
+  switched to CAN, switch it back to USB first, or it will not appear on USB.
+- Klipper: an `[mcu cartographer]` section with `serial:` and not
+  `canbus_uuid:`. Find the value with `ls /dev/serial/by-id/`; it starts with
+  `usb-Cartographer_`.
+- The probe takes 5 V from the USB port, so it needs no 24 V feed and is not a
+  CAN node.
+- **To confirm**: plug into the Pi 5 directly or into a Hexa USB port, and how
+  the cable reaches the moving shuttle. The cable in the box is 1.8 m.
 
 ## Toolheads (x5)
 
@@ -61,7 +76,8 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
 
 ## Probes and calibration
 
-- Bed mesh: the Cartographer V4 on the shuttle. One probe for all five tools.
+- Bed mesh: the Cartographer V4 on the shuttle, over USB. One probe for all
+  five tools.
 - Tool Z probing: one OptoTap PCB per tool, on that tool's EBB36 probe input.
   Each `[tool]` gets a `tool_probe`, so Z homing uses the tool that is picked.
 - XY alignment: Axiscope (nic335), a camera and web interface for the
@@ -114,10 +130,10 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
 
 ## Open items
 
-1. CAN layout on the Hexa: one bus or six channels.
-2. Bed spacer height, measured on this printer.
-3. Power budget for five hotends on one 350 W supply.
-4. Belt length and type.
-5. Cartographer power source on the shuttle.
-6. OptoTap logic level, and its probe pin on the EBB36.
-7. Which calibration route loads: Axiscope, or `[tools_calibrate]`.
+1. Bed spacer height, measured on this printer.
+2. Power budget for five hotends on one 350 W supply.
+3. Belt length and type.
+4. OptoTap logic level, and its probe pin on the EBB36.
+5. Which calibration route loads: Axiscope, or `[tools_calibrate]`.
+6. Cartographer USB port, and the cable route to the moving shuttle.
+7. CAN termination on the Hexa with one connector free.
