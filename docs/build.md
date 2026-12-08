@@ -111,6 +111,21 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
   numbers copied into `toolchanger.cfg`? The page shows the offset and does not
   say that it saves it.
 
+## Cable management
+
+- Five tool umbilicals: a PTFE tube for the filament plus the cable from the Hexa
+  to the EBB36 of that tool. Each one carries a flat spring steel strip, 0.3 x
+  3 mm, cut to length. It holds the umbilical in a controlled arc and lets it
+  return to rest. DraftShift gives the same 3 x 0.3 mm size for its LDO kit.
+- The Cartographer rides on the shuttle, so its USB cable moves with the shuttle
+  on every tool change, not with a tool.
+- **To decide**: a drag chain for the Cartographer cable, or the same umbilical
+  style with the flat steel. Decide before the cable mounts are printed.
+- Hexa in a backpack position on the rear of the frame. The DraftShift Fanny
+  Pack is the standard holder, with a wire duct to the electronics bay.
+- **To confirm**: whether the Cartographer cable runs inside the toolhead
+  umbilical bundle or on its own path.
+
 ## Toolchanger hardware
 
 - Fysetc CNC Shuttle on the X carriage.
@@ -137,6 +152,7 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
 3. Belt length and type.
 4. OptoTap logic level, and its probe pin on the EBB36.
 5. The sexball switch pin and its three `zswitch` positions.
-6. Cartographer USB port, and the cable route to the moving shuttle.
+6. Cartographer cable route: drag chain, or umbilical with 0.3 x 3 mm flat
+   steel. Decide before the mounts are printed.
 7. CAN termination on the Hexa with one connector free.
 8. Where the Axiscope offsets are entered: by the tool, or by hand.
