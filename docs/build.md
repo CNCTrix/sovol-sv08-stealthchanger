@@ -92,22 +92,24 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
   `zswitch_y_pos`, `zswitch_z_pos`, `lift_z`, speeds and gcode hooks. That is
   the sexball probe: M5 threaded ball on a shaft, LDO/HartK Z endstop PCB and an
   endstop block. The robandwend SV08 build moves the bed forward 5 mm for it.
-- Contact calibration, the other route: `[tools_calibrate]` from
-  klipper-toolchanger, with the sexball as its probe.
-  `TOOL_LOCATE_SENSOR` finds the probe for T0, `TOOL_CALIBRATE_TOOL_OFFSET`
-  measures every other tool against it, and `TOOL_CALIBRATE_PROBE_OFFSET` gives
-  the nozzle to probe distance. A sexball microswitch is normally open, so the
-  pin needs inversion.
-- **Important**: do not load Axiscope and the plugin's `calibrate_offsets.cfg`
-  together. Both register the `probe_multi_axis` chip and Klipper stops with
-  "Duplicate chip name 'probe_multi_axis'".
+- Chosen route: Axiscope for XY, the sexball for Z. The sexball switch is the
+  endstop pin in `[axiscope]`, so Axiscope does the Z calibration for all five
+  tools as well as the XY numbers.
+- The sexball microswitch is normally open, so its pin needs the pullup and the
+  inversion (`^!`).
+- Do not load the plugin's `calibrate_offsets.cfg` or `[tools_calibrate]`. That
+  contact route is not used, so `TOOL_LOCATE_SENSOR`, `TOOL_CALIBRATE_TOOL_OFFSET`
+  and `TOOL_CALIBRATE_PROBE_OFFSET` stay out. Both files register the
+  `probe_multi_axis` chip, as Axiscope does, and Klipper stops with
+  "Duplicate chip name 'probe_multi_axis'" when two load.
 - Offsets live per tool as `gcode_x_offset`, `gcode_y_offset` and
   `gcode_z_offset` in `[tool]`. Since plugin version 2025.12.26 these use a
   dedicated transform, not user G-code offsets.
-- **To confirm**: which route is the master — Axiscope for XY plus the sexball
-  for Z, `[tools_calibrate]` for XYZ, or Axiscope for both. Only one may load.
+- **To confirm**: which mainboard pin the sexball switch uses, and the three
+  values `zswitch_x_pos`, `zswitch_y_pos` and `zswitch_z_pos` for it.
 - **To confirm**: does Axiscope write the tool offsets itself, or are the
-  numbers copied into `toolchanger.cfg`?
+  numbers copied into `toolchanger.cfg`? The page shows the offset and does not
+  say that it saves it.
 
 ## Toolchanger hardware
 
@@ -134,6 +136,7 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
 2. Power budget for five hotends on one 350 W supply.
 3. Belt length and type.
 4. OptoTap logic level, and its probe pin on the EBB36.
-5. Which calibration route loads: Axiscope, or `[tools_calibrate]`.
+5. The sexball switch pin and its three `zswitch` positions.
 6. Cartographer USB port, and the cable route to the moving shuttle.
 7. CAN termination on the Hexa with one connector free.
+8. Where the Axiscope offsets are entered: by the tool, or by hand.
