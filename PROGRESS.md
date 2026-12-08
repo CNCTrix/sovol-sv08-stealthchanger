@@ -32,7 +32,9 @@ questions are in `docs/build.md`.
   - the Cartographer is the Z probe: Z offset, QGL and bed mesh, one probe for
     all five tools;
   - one OptoTap PCB per tool, wired to that tool's EBB36. It checks docking and
-    undocking, not Z, so it becomes `detection_pin` in `[tool]`;
+    undocking, not Z, so it becomes `detection_pin` in `[tool]`. The metal
+    optoTap trigger stays on the CNC shuttle, and the printed plate from the
+    mount usermod is not used;
   - five Dragonburner tools with Sherpa Mini extruders and X1C clone V2
     hotends; DraftShift ModularDock for the five docks;
   - tool to tool offsets: Axiscope does the XY, and the sexball endstop switch
@@ -52,11 +54,8 @@ questions are in `docs/build.md`.
 - No Klipper config files yet. `config/` does not exist.
 - Eight open items in `docs/build.md`: bed spacer height, power budget, belt
   length and type, OptoTap level and `detection_pin` polarity, the sexball
-  switch pin and positions, the CNC mount against the opto trigger, CAN
-  termination, and where the Axiscope offsets are entered.
-- Risk: the CNC shuttle mount replaces the CNC optoTap trigger with a printed
-  plate, and its readme says the trigger is no longer used. The docking check
-  needs a trigger on the shuttle, so check this before the mount is printed.
+  switch pin and positions, whether the CNC mount fits around the metal opto
+  trigger, CAN termination, and where the Axiscope offsets are entered.
 - Not checked: whether the mainline SV08 config uses `quad_gantry_level` (four
   motors) or `z_tilt`.
 - Power risk: five hotends at up to 5 A each is 25 A at 24 V, and the
