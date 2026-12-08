@@ -55,8 +55,12 @@ for this machine. A choice marked **To confirm** is not checked yet.
   `usb-Cartographer_`.
 - The probe takes 5 V from the USB port, so it needs no 24 V feed and is not a
   CAN node.
-- **To confirm**: plug into the Pi 5 directly or into a Hexa USB port, and how
-  the cable reaches the moving shuttle. The cable in the box is 1.8 m.
+- Mount: the DraftShift usermod `UserMods/cekim-git/CNCShuttleMount`, v1.2. A
+  Beacon/Cartographer mount for a Fysetc or LDO CNC shuttle with a top brace. It
+  offers several PCB leg heights and an optional rear support for the cable.
+  It needs one M3x3x5 heat-set insert, not the Voron M3x4.5x5.
+- **To confirm**: plug into the Pi 5 directly or into a Hexa USB port. The cable
+  in the box is 1.8 m.
 
 ## Toolheads (x5)
 
@@ -117,14 +121,18 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
   to the EBB36 of that tool. Each one carries a flat spring steel strip, 0.3 x
   3 mm, cut to length. It holds the umbilical in a controlled arc and lets it
   return to rest. DraftShift gives the same 3 x 0.3 mm size for its LDO kit.
-- The Cartographer rides on the shuttle, so its USB cable moves with the shuttle
-  on every tool change, not with a tool.
-- **To decide**: a drag chain for the Cartographer cable, or the same umbilical
-  style with the flat steel. Decide before the cable mounts are printed.
+- The Cartographer USB cable runs in its own umbilical, mounted to the shuttle.
+  It cannot ride in a tool umbilical: each tool keeps its own umbilical in its
+  dock and leaves it there when parked.
+- The mount holds the cable in a wire-support block with a zip-tie, and the slack
+  stays between the strain relief and the connector. To keep the cable off the
+  bed it needs a support from the gantry to the block: 1 mm piano wire bent to a
+  62 mm arc from the rear gantry to the X gantry, or a sleeve.
 - Hexa in a backpack position on the rear of the frame. The DraftShift Fanny
   Pack is the standard holder, with a wire duct to the electronics bay.
-- **To confirm**: whether the Cartographer cable runs inside the toolhead
-  umbilical bundle or on its own path.
+- **To check**: the mount replaces the CNC optoTap trigger with a printed top
+  plate, and its readme says the trigger is no longer used. Confirm that this
+  does not stop the OptoTap on each tool from working.
 
 ## Toolchanger hardware
 
@@ -152,7 +160,6 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
 3. Belt length and type.
 4. OptoTap logic level, and its probe pin on the EBB36.
 5. The sexball switch pin and its three `zswitch` positions.
-6. Cartographer cable route: drag chain, or umbilical with 0.3 x 3 mm flat
-   steel. Decide before the mounts are printed.
+6. Does the CNC shuttle mount block the per-tool OptoTap trigger?
 7. CAN termination on the Hexa with one connector free.
 8. Where the Axiscope offsets are entered: by the tool, or by hand.
