@@ -34,7 +34,10 @@ questions are in `docs/build.md`.
     hotends; DraftShift ModularDock for the five docks;
   - tool offsets: Axiscope does the XY, and the sexball endstop switch does the
     Z. `[tools_calibrate]` and `calibrate_offsets.cfg` are not used, because
-    Axiscope and the plugin's file both register the `probe_multi_axis` chip.
+    Axiscope and the plugin's file both register the `probe_multi_axis` chip;
+  - cable management: each tool umbilical carries a 0.3 x 3 mm flat spring
+    steel strip, cut to length. The Cartographer cable takes a drag chain or the
+    same umbilical style, and that choice is still open.
 - `docs/references.md` lists the 18 sources, read and noted.
 - Work goes through the GitHub repository only. A cloud session edits and pushes
   through the GitHub API; the local clone is not needed for that.
@@ -44,8 +47,8 @@ questions are in `docs/build.md`.
 - No Klipper config files yet. `config/` does not exist.
 - Eight open items in `docs/build.md`: bed spacer height, power budget, belt
   length and type, OptoTap logic level and probe pin, the sexball switch pin
-  and positions, Cartographer USB port and cable route, CAN termination, and
-  where the Axiscope offsets are entered.
+  and positions, the Cartographer cable route (drag chain or umbilical), CAN
+  termination, and where the Axiscope offsets are entered.
 - Power risk: five hotends at up to 5 A each is 25 A at 24 V, and the
   LRS-350-24 gives 14.6 A at 24 V. Not checked with PowerCalc yet.
 - No source was read for the Fysetc CNC Shuttle or the OptoTap. The

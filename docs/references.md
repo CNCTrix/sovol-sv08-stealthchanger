@@ -14,8 +14,10 @@ project claims.
   the toolchanger.
 - <https://github.com/DraftShift/ModularDock> — dock CAD and the assembly
   guide PDF.
-- <https://github.com/DraftShift/CableManagement> — umbilical and mounting
-  parts.
+- <https://github.com/DraftShift/CableManagement> — umbilical, backpack and
+  wire duct parts. The Stealthchanger cable management page gives the reason
+  for the flat spring steel: a controlled arc that returns to rest, 3 x 0.3 mm,
+  as supplied in the LDO Toolhead and Dock Kit.
 
 ## SV08 conversions
 
