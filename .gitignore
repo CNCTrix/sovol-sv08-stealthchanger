@@ -1,0 +1,18 @@
+# Secrets and local credentials — never commit
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+secrets.*
+credentials.json
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+*.log
+
+# Local backups live outside the repository and are never committed.
+_backups/
