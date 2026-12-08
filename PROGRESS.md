@@ -21,22 +21,27 @@ questions are in `docs/build.md`.
   default branch `main`, with GPL-3.0.
 - `AGENTS.md` comes from `AGENTS-TEMPLATE.md` in `CNCTrix/CNCTrix`, with every
   placeholder replaced. `.gitignore` matches the shared CNCTrix one.
-- `docs/build.md` holds the build specification: Pi 5 and SSD as host, stock
-  SV08 supply for main power, LRS-350-24 for the Hexa Distro Fusion, all-CAN
-  EBB36 toolboards, five Dragonburner and Sherpa Mini tools, Cartographer V4,
-  Fysetc CNC Shuttle, OptoTap, backpack-mounted Hexa.
-- `docs/references.md` lists the 13 sources, read and noted: Stealthchanger and
-  DraftShift documentation, three SV08 toolchanger builds, the Fysetc Hexa
-  Distro Fusion wiki, the BTT EBB36 wiki and the Sovol wiki.
+- `docs/build.md` holds the build specification. Decided by the user:
+  - the stock SV08 mainboard stays and is the main MCU; only the CB1 and eMMC
+    go;
+  - Pi 5 with a 2.5" SSD is the host, linked to the mainboard by USB;
+  - stock SV08 supply for main power, LRS-350-24 for the Hexa Distro Fusion;
+  - Hexa in a backpack position, feeding five EBB36 V1.2 toolboards by CAN;
+  - one Cartographer V4, CAN version, on the Fysetc CNC Shuttle;
+  - five OptoTap PCBs, one per Dragonburner tool, on the EBB36 probe inputs;
+  - five Dragonburner tools with Sherpa Mini extruders and X1C clone V2
+    hotends; DraftShift ModularDock for the five docks.
+- `docs/references.md` lists the 13 sources, read and noted.
 - Work goes through the GitHub repository only. A cloud session edits and pushes
   through the GitHub API; the local clone is not needed for that.
 
 ## Bugs / known gaps
 
 - No Klipper config files yet. `config/` does not exist.
-- Six open items in `docs/build.md`: main board kept or replaced, CAN layout on
-  the Hexa, Cartographer CAN or USB plus whether both probes are fitted, bed
-  spacer height, power budget for five hotends, belt length and type.
+- Six open items in `docs/build.md`: CAN layout on the Hexa (one bus or six
+  channels), bed spacer height, power budget, belt length and type,
+  Cartographer power source on the shuttle, OptoTap logic level and probe
+  reference order.
 - Power risk: five hotends at up to 5 A each is 25 A at 24 V, and the
   LRS-350-24 gives 14.6 A at 24 V. Not checked with PowerCalc yet.
 - No source was read for the Fysetc CNC Shuttle or the OptoTap. The
@@ -47,7 +52,8 @@ questions are in `docs/build.md`.
 
 ## Next step
 
-Next: settle open item 1 (does the stock mainboard MCU stay) and open item 2
-(one CAN bus or six on the Hexa). Then add `config/printer.cfg` as the mainline
-Klipper base from `Rappetor/Sovol-SV08-Mainline`, with the five `[extruder]` and
-toolboard sections left as comments until the EBB36 UUIDs are known.
+Next: add `config/` with the mainline Klipper base from
+`Rappetor/Sovol-SV08-Mainline` for the stock mainboard, then a
+`toolchanger.cfg` skeleton with five tools and six CAN UUIDs left as
+placeholders. Get the stock `printer.cfg` from the printer, or from the Sovol
+or Rappetor repository, before writing those values.
