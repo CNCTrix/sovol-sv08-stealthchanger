@@ -160,7 +160,15 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
 - Mainline Klipper on the mainboard MCU. `config/printer.cfg` starts from the
   Rappetor mainline `printer.cfg`; the stock toolhead sections are removed.
 - Tool changing: `klipper-toolchanger-easy` (KTC-easy), the fork by jwellman80
-  that the Stealthchanger docs use. Install it on the host, not from this repo:
+  (averen) that the Stealthchanger docs use. Its overview is
+  <https://stealthchanger.com/software/ktc-easy/>.
+- The KTC-easy overview gives one prerequisite: a Klipper printer that already
+  works. So the order is: mainline Klipper on the stock board and bed first, a
+  first print, then the toolchanger software. This tree cannot start Klipper on
+  its own, and is not meant to.
+- The tool page says to set up one tool first. Do T0, dock it, check the
+  OptoTap, then copy the file to T1 to T4.
+- Install on the host, not from this repo:
 
       cd ~/ && git clone https://github.com/jwellman80/klipper-toolchanger-easy.git
       cd ~/klipper-toolchanger-easy && ./install.sh
@@ -170,7 +178,8 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
 - The installer makes `~/printer_data/config/toolchanger/` with
   `readonly-configs/` (symlinked macros) and `tools/`. This repository keeps the
   files it owns in `config/toolchanger/`: `toolchanger-include.cfg`,
-  `toolchanger-config.cfg` and `tools/T0.cfg` to `T4.cfg`.
+  `toolchanger-config.cfg` and `tools/T0.cfg` to `T4.cfg`. Copying `config/` onto
+  the printer replaces the installer's copies of those two files and the tools.
 - `printer.cfg` includes `toolchanger/toolchanger-include.cfg`. That is our own
   copy of the plugin's include list, because `calibrate-offsets.cfg` must stay
   out. `tool_detection.cfg` stays out too: it is for TAP, and this printer
@@ -180,6 +189,8 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
 - The plugin has its own homing: Y first, so the umbilical clears the X rail.
   `homing_override_config` is set for sensorless X and Y, as the stock SV08 uses.
   The stock config has no X or Y endstop switch.
+- KTC-easy also gives deadband heating (`SET_TEMPERATURE_WITH_DEADBAND`), so a
+  tool change does not wait for an exact temperature. The deadband is 4.0 C.
 - Add a Moonraker update manager entry for the plugin, as the install page shows,
   so it can update itself.
 - Slicer: OrcaSlicer with a five-tool profile. KTC-easy expects the tool change
