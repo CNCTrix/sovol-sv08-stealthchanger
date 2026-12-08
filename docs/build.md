@@ -151,7 +151,6 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
   DraftShift SV08 build uses 9.5 mm, the robandwend build reports 15 mm.
   Measure on this machine before printing spacers.
 - Longer X/Y belts. The stock 6 mm belts are too short for the shuttle.
-- Hexa Distro Fusion in a backpack position, on the rear of the frame.
 
 ## Software
 
