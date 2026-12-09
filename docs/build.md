@@ -27,50 +27,42 @@ for this machine. A choice marked **To confirm** is not checked yet.
 - LRS-350-24 from the datasheet: 24 V, 14.6 A, 350.4 W, 88% typical
   efficiency, built-in fan. Overload protection is 110 to 140% of the rated
   power (385 to 490 W) in hiccup mode, so it recovers when the load drops.
-  The fan keeps it at full load in a warm room, but the datasheet derates the
-  output above a high ambient temperature. Keep it in open air, not in a closed
-  bay next to the heated bed.
-- The heater in the X1C hotend is a 48 W, 24 V ceramic heater (Bambu Lab store
-  spec: 48 W, resistance 10.8 to 13.2 ohm). Bambu's own page gives 40 W for
-  older units, and Trianglelab sells the TZ 2.0 hotend with either a 40 W or an
-  80 W heater. **To confirm**: the wattage of the five heaters in this build.
-  Read it off the ceramic, or measure the resistance (about 12 ohm = 48 W,
-  about 7.2 ohm = 80 W).
+  The datasheet derates the output above a high ambient temperature, so keep
+  it in open air, not in a closed bay next to the heated bed.
+- The heater in the X1C hotend is a 48 W, 24 V ceramic heater, which is 2 A at
+  24 V. That is this build's heater: confirmed. Bambu Lab lists 48 W and a
+  resistance of 10.8 to 13.2 ohm; older units were 40 W.
 - The 5 A figure is the EBB36 hotend port rating, not the heater. Five ports at
-  5 A is 25 A, but five 48 W heaters is 10 A. Use the heater wattage.
+  5 A is 25 A, but five 48 W heaters is 10 A.
 
 ### Power budget
 
 Other load on the 24 V rail, per tool, estimated: EBB36 about 1 W, hotend fan
 about 2 W, part fan about 4 W, extruder motor about 5 W. Call it 12 W, or 60 W
-for five tools. The worst case is a cold start, when every heater is at full
+for five tools. The worst case is a cold start, when the heaters are at full
 power and the fans run.
 
-| Heater | Five heating at once | Plus 60 W of boards and fans | Of 350 W |
+| Load | Heaters | Plus 60 W | Of 350 W |
 | --- | --- | --- | --- |
-| 40 W | 200 W | 260 W | 74% |
-| 48 W | 240 W | 300 W | 86% |
-| 80 W | 400 W | 460 W | 131% |
+| One tool heating | 48 W | 108 W | 31% |
+| Two tools heating | 96 W | 156 W | 45% |
+| Four tools heating | 192 W | 252 W | 72% |
+| Five tools heating | 240 W | 300 W | 86% |
 
-- 40 W heaters: five at once fits, with about a quarter of the supply left.
-- 48 W heaters: five at once fits on paper at 86%, but it leaves 50 W of
-  margin and no room for a part fan at full speed on top. Do not do it.
-- 80 W heaters: five at once is 131%, which is inside the overload trip band.
-  The supply would hiccup and the heaters would restart. Never do it.
-- Rule used here: keep the heaters and the rest of the load at or below 80% of
-  350 W, which is 280 W. That gives 220 W for heaters: five at 40 W, four at
-  48 W, two at 80 W.
+- Rule used here: keep the total at or below 80% of 350 W, which is 280 W. That
+  allows four heaters at once (252 W), but not five (300 W).
+- Five heaters at once is not a fault: 86% is inside the rating. It leaves 50 W
+  of margin and no room for a part fan at full speed on top, so do not do it.
 - Holding temperature is not the problem. A hotend holds its target on a low
-duty, roughly 25%. Five 48 W hotends at 220 C are about 60 W, plus 60 W of
-boards and fans, which is 120 W (34%).
+  duty, roughly 25%. Five hotends at 220 C are about 60 W, plus 60 W of boards
+  and fans, which is 120 W (34%).
 - So the supply does not have to change for this build. Only the heat-up order
-  has to be safe, and that is what `PRINT_START` now does.
+  has to stay inside the rule.
 
 ### Heat order
 
-`PRINT_START` heats one tool at a time and waits for it with `M109`. One 80 W
-heater plus the rest of the load is 140 W, which is 40% of the supply, so this
-order is safe for 40 W, 48 W and 80 W heaters.
+`PRINT_START` heats one tool at a time and waits for it with `M109`, which is
+108 W, or 31% of the supply.
 
 1. Bed from the stock supply. It does not use the LRS-350-24.
 2. Tool 0, then T1 to T4, each to 150 C in turn, with a wait.
@@ -80,17 +72,18 @@ order is safe for 40 W, 48 W and 80 W heaters.
    wait.
 
 The cost is time: about 40 to 60 s per heater step, so a cold start with five
-tools takes several minutes more than a parallel heat. That is the trade for a
-350 W supply.
+tools takes several minutes more than a parallel heat. Two tools at once is also
+inside the rule (156 W, 45%), so the macro can be changed to pairs if a faster
+start is worth it. Do not go to five at once.
 
 During a print the order is already safe: one tool heats for the next change
 while the old one prints and the other three hold, so at most two heaters are
-near full power.
+near full power (156 W).
 
 - Wire the LRS-350-24 to the Hexa with 14 or 16 AWG. At 12.5 A the drop and the
   heat in an 18 AWG pair are too much for a permanent run.
 - **To confirm**: the fuse or breaker on the LRS-350-24 input, and the mains
-  plug rating, once the real load is measured with the DraftShift PowerCalc.
+  plug rating, once the real load is measured.
 
 ## CAN network
 
@@ -153,7 +146,7 @@ near full power.
 | Extruder motor | NEMA14 36 mm round pancake, 36BYG1204-A-6QHT, 1.8 degree, 200 full steps, 1 A rated, 10 tooth pinion, five units |
 | Hotend | Bambu Lab X1C type, the TZ 2.0 hardened nozzle version with a bimetallic heat break, five units |
 | Hotend limit | 320 C, and up to 35 mm3/s of flow with the TZ 2.0 hot end, from the listing |
-| Heater | 40 W or 48 W, 24 V, ceramic, from the X1C spec. The TZ 2.0 is also sold with an 80 W heater |
+| Heater | 48 W, 24 V ceramic, 2 A each |
 | Hotend thermistor | 100K NTC, beta 3950 |
 | Toolhead board | Bigtreetech EBB36 V1.2, no MAX31865, five units |
 | Dock sensor | OptoTap PCB, one per tool |
@@ -358,8 +351,7 @@ while the old one is still printing:
     M104 S{temperature[next_extruder]} T[next_extruder]
 
 - That `M104` starts one heater, and the old tool holds its temperature, so two
-  heaters are near full power for a moment. That is safe with 48 W heaters
-  (about 160 W) and with 80 W heaters (about 220 W).
+  heaters are near full power for a moment, which is 156 W or 45%.
 - Not in the macro: a purge line. Use a brim or a skirt in OrcaSlicer, or add a
   prime line once the dock and bed positions are known.
 
@@ -384,23 +376,21 @@ Do these in order. Stop at the first one that fails.
 7. Bed to print temperature, then `QUAD_GANTRY_LEVEL` and
    `BED_MESH_CALIBRATE`. Check the mesh stays on the bed, and set `x_offset` and
    `y_offset` if the probe is not where the config says.
-8. Heat T0 to 150 C and read the temperature. Then set `variable_touch: 1` and
-   run `CARTOGRAPHER_TOUCH_HOME` by hand. Only after this works, print.
+8. Heat T0 to 150 C and read the temperature. Check the 24 V line with a clamp
+   meter while it heats: one tool is about 108 W, or 4.5 A. Then set
+   `variable_touch: 1` and run `CARTOGRAPHER_TOUCH_HOME` by hand. Only after
+   this works, print.
 9. PID_CALIBRATE on each tool, then the Axiscope XY offsets and the three
    sexball positions.
-10. Read the heater wattage off one ceramic heater before the first five-tool
-    print, and compare it with the power budget above.
 
 ## Open items
 
 1. Bed spacer height, measured on this printer.
-2. Heater wattage of the five hotends: 40 W, 48 W or 80 W. The heat order is
-   safe for all three, so this only decides how much time a start can save.
-3. Belt length and type.
-4. OptoTap logic level, its input pin on the EBB36, and the `detection_pin`
+2. Belt length and type.
+3. OptoTap logic level, its input pin on the EBB36, and the `detection_pin`
    polarity.
-5. The sexball switch pin and its three `zswitch` positions.
-6. Check that the CNC shuttle mount fits with the metal optoTap trigger still in
+4. The sexball switch pin and its three `zswitch` positions.
+5. Check that the CNC shuttle mount fits with the metal optoTap trigger still in
    place. The mount was made to replace that trigger.
-7. CAN termination on the Hexa with one connector free.
-8. Where the Axiscope offsets are entered: by the tool, or by hand.
+6. CAN termination on the Hexa with one connector free.
+7. Where the Axiscope offsets are entered: by the tool, or by hand.
