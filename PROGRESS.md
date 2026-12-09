@@ -37,7 +37,7 @@ questions are in `docs/build.md`.
 - No `mode:` line. The old `[scanner]` plugin had `mode: touch`. The current
   plugin has no mode option: scan and touch are two optional sections,
   `[cartographer scan]` and `[cartographer touch]`, and both use defaults.
-  `G28`, QGL and the mesh scan; `CARTOGRAPHER_TOUCH_HOME` touches the bed once.
+  `G28`, QGL and the mesh scan; the touch macro touches the bed once.
 - `printer.cfg` has an `[axiscope]` section: the sexball pin as `^!CHANGE_ME`
   (pullup and inversion for a normally open switch) and the three `zswitch_*_pos`
   values at 0. Axiscope does the tool XY offsets and the sexball Z.
@@ -52,15 +52,17 @@ questions are in `docs/build.md`.
 - `config/toolchanger/toolchanger-config.cfg` has `[rounded_path]`,
   `[force_move]`, the Stealthchanger dock paths, `require_tool_present: False`,
   and `homing_override_config` set for sensorless X and Y. False is needed
-  because the printer starts with an empty shuttle; a pickup is still checked
-  by the OptoTap and `verify_tool_pickup`.
+  because the printer starts with an empty shuttle.
 - `config/toolchanger/tools/T0.cfg` to `T4.cfg` hold all five tools: own EBB36
   mcu, extruder, heater fan, part fan, `[tool]`, `[gcode_macro Tn]` and a
   `detection_pin` for the OptoTap.
 - `config/toolchanger/print_start.cfg` holds `PRINT_START` for five tools:
   bed heat, used tools to 150 C, `G28`, `QUAD_GANTRY_LEVEL_BASE`, `G28 Z`,
-  `BED_MESH_CALIBRATE_BASE`, `T{first}`, `CARTOGRAPHER_TOUCH_HOME`, then the
-  final tool temperatures. The Sovol `START_PRINT` stays next to it.
+  `BED_MESH_CALIBRATE_BASE`, `T{first}`, the optional touch, then the final tool
+  temperatures. The touch step reads `variable_touch` (1 runs, 0 skips) and
+  `variable_touch_macro`, and it checks that the macro name exists in the config
+  before the call, so a plugin with another name prints a message and the start
+  goes on. The Sovol `START_PRINT` stays next to it.
 - The extruder values come from the Annex Sherpa Mini config block:
   `rotation_distance: 22.67895`, `gear_ratio: 50:10` (5:1 with the 10 tooth
   motor), `microsteps: 16`, `full_steps_per_rotation: 200`, `run_current: 0.30`
@@ -72,8 +74,9 @@ questions are in `docs/build.md`.
   `max_temp: 300`.
 - The mainline config uses `quad_gantry_level` with four Z steppers, not
   `z_tilt`. So QGL is the right section for this gantry.
-- `docs/build.md` holds the build specification. `docs/references.md` holds the
-  links read, each with a note.
+- `docs/build.md` holds the build specification, the `PRINT_START` notes and a
+  first start checklist in nine steps. `docs/references.md` holds the links
+  read, each with a note.
 - Work goes through the GitHub repository only. A cloud session edits and pushes
   through the GitHub API; the local clone is not needed for that.
 
@@ -85,9 +88,9 @@ questions are in `docs/build.md`.
 - Nothing in this tree has been parsed by Klipper. The only checks so far are
   duplicate sections and tab characters in `printer.cfg`, the include order
   around `[stepper_z]`, and brace and block balance in `print_start.cfg`.
-- `CARTOGRAPHER_TOUCH_HOME` in `PRINT_START` is written from the Cartographer
-  docs and has not been run. If the plugin names the macro differently, the
-  start stops there.
+- A touch that runs and fails still stops the start: Klipper stops on a macro
+  error. The guarded name check only covers a macro that is missing or has
+  another name. The fix is `variable_touch: 0`.
 - The PID values in the tool files are from the KTC-easy example, not from this
   hotend. Run PID_CALIBRATE on each tool after the first heat.
 - The temperature reading is not checked. `Generic 3950` matches the 100K 3950
@@ -116,5 +119,5 @@ questions are in `docs/build.md`.
 
 Next: read the probe serial from `ls /dev/serial/by-id/` and the five EBB36 CAN
 UUIDs from `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0` into
-`config/cartographer.cfg` and the tool files. Then the tree can be parsed by
-Klipper on the printer, and the start macro can run for the first time.
+`config/cartographer.cfg` and the tool files. Then follow the first start
+checklist in `docs/build.md`, step 1 first.
