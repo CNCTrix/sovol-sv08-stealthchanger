@@ -65,7 +65,7 @@ for this machine. A choice marked **To confirm** is not checked yet.
 - There is no `mode:` line. The old `[scanner]` plugin took `mode: touch`. The
   current plugin has no mode option: scan and touch are two optional sections,
   `[cartographer scan]` and `[cartographer touch]`, and both use their defaults.
-  `G28`, QGL and the mesh scan; `CARTOGRAPHER_TOUCH_HOME` touches the bed once.
+  `G28`, QGL and the mesh scan; the touch macro touches the bed once.
 - The probe sections must load before `[stepper_z]`, or Klipper stops with
   "Unknown pin chip name 'probe'". The include sits near the top of
   `printer.cfg`.
@@ -256,10 +256,22 @@ The order is:
    does not touch the bed, so no tool is needed.
 4. `QUAD_GANTRY_LEVEL_BASE`, `G28 Z`, `BED_MESH_CALIBRATE_BASE`. The `_BASE`
    names skip the Sovol overrides, the same way the Sovol macros call them.
-5. `T{first}` to pick up the first tool, then `CARTOGRAPHER_TOUCH_HOME`. This
-   is the one probe move that touches the bed, and it sets the Z reference for
-   that nozzle.
-6. Final temperatures for the used tools, with `M109 T{first}` on the first.
+5. `T{first}` to pick up the first tool.
+6. The touch step, if it is on and the macro exists.
+7. Final temperatures for the used tools, with `M109 T{first}` on the first.
+
+The touch step is optional, through two variables in the macro:
+
+- `variable_touch: 1` runs it, `0` skips it.
+- `variable_touch_macro: "CARTOGRAPHER_TOUCH_HOME"` is the name to call. Put
+  the name of the installed plugin's macro here, if it differs.
+
+Before the call the macro checks that the name is a real `[gcode_macro]` in the
+config. If the name is not there, it prints a message and the start goes on
+with the Z from scan homing. A touch that runs and fails still stops the start:
+Klipper stops on a macro error. In that case set `variable_touch: 0` and start
+again, and check the first layer height, because the Z then comes from scan
+homing only.
 
 Slicer start G-code for OrcaSlicer:
 
@@ -274,10 +286,34 @@ while the old one is still printing:
 
     M104 S{temperature[next_extruder]} T[next_extruder]
 
-- **To confirm**: `CARTOGRAPHER_TOUCH_HOME` is the macro name of the installed
-  Cartographer plugin, and the touch works with the first tool at 150 C.
 - Not in the macro: a purge line. Use a brim or a skirt in OrcaSlicer, or add a
   prime line once the dock and bed positions are known.
+
+### First start checklist
+
+Do these in order. Stop at the first one that fails.
+
+1. Mainline Klipper on the stock board and the stock config, with no
+   toolchanger files. One test print. This is the KTC-easy prerequisite.
+2. Install KTC-easy with choice 2, then copy `config/` to
+   `~/printer_data/config/`.
+3. Fill in the three kinds of serial: the mainboard, `[mcu cartographer]`, and
+   the five `canbus_uuid` values of the EBB36 boards.
+4. Set `variable_touch: 0` in `PRINT_START`. Restart. Klipper must reach ready
+   with no error. If it stops on a duplicate chip name, `calibrate-offsets.cfg`
+   got back into the include list.
+5. `G28` with an empty shuttle. It must home Y, then X, then Z. If it stops in
+   `INITIALIZE_TOOLCHANGER`, check `require_tool_present: False`.
+6. `T0`, slowly (`params_path_speed` about 300). Then `VERIFY_TOOL_DETECTED T=0`.
+   If a seated tool reads as absent, the `detection_pin` needs its `!` removed
+   or added.
+7. Bed to print temperature, then `QUAD_GANTRY_LEVEL` and
+   `BED_MESH_CALIBRATE`. Check the mesh stays on the bed, and set `x_offset` and
+   `y_offset` if the probe is not where the config says.
+8. Heat T0 to 150 C and read the temperature. Then set `variable_touch: 1` and
+   run `CARTOGRAPHER_TOUCH_HOME` by hand. Only after this works, print.
+9. PID_CALIBRATE on each tool, then the Axiscope XY offsets and the three
+   sexball positions.
 
 ## Open items
 
