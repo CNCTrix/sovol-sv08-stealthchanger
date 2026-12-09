@@ -1,6 +1,6 @@
 # PROGRESS
 
-Updated: 2026-12-08
+Updated: 2026-12-09
 
 ## Tech stack
 
@@ -71,7 +71,7 @@ questions are in `docs/build.md`.
   36BYG1204-A-6QHT: 1.8 degree, 200 full steps, 1 A rated, 10 tooth pinion.
 - The hotends are Bambu Lab X1C types with a 100K NTC thermistor, beta 3950.
   The tool files use `sensor_type: Generic 3950`, `min_temp: 0`,
-  `max_temp: 300`.
+  `max_temp: 320`, because the listing gives 320 C as the top temperature.
 - The mainline config uses `quad_gantry_level` with four Z steppers, not
   `z_tilt`. So QGL is the right section for this gantry.
 - `docs/build.md` holds the build specification, the `PRINT_START` notes and a
@@ -91,6 +91,9 @@ questions are in `docs/build.md`.
 - A touch that runs and fails still stops the start: Klipper stops on a macro
   error. The guarded name check only covers a macro that is missing or has
   another name. The fix is `variable_touch: 0`.
+- The 320 C top limit comes from the seller's listing, not from a data sheet.
+  The thermistor and the heater cartridge are the parts that limit it in
+  practice, and neither is checked here.
 - The PID values in the tool files are from the KTC-easy example, not from this
   hotend. Run PID_CALIBRATE on each tool after the first heat.
 - The temperature reading is not checked. `Generic 3950` matches the 100K 3950
