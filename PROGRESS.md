@@ -34,6 +34,14 @@ questions are in `docs/build.md`.
   block takes `serial:` for USB. The plugin needs no USB option. The current
   plugin is `cartographer3d-plugin` and uses `[cartographer]`; the older plugin
   used `[scanner]`, and the docs now say to remove every `[scanner]` section.
+- No `mode:` line. The old `[scanner]` plugin had `mode: touch`, which is why the
+  KTC-easy example sets it. The current plugin has no mode option: scan and touch
+  are two optional sections, `[cartographer scan]` and `[cartographer touch]`,
+  and both use defaults. `G28`, QGL and the mesh scan; `CARTOGRAPHER_TOUCH_HOME`
+  touches the bed once to set the Z reference.
+- `printer.cfg` has an `[axiscope]` section: the sexball pin as `^!CHANGE_ME`
+  (pullup and inversion for a normally open switch) and the three `zswitch_*_pos`
+  values at 0. Axiscope does the tool XY offsets and the sexball Z.
 - Tool changing uses `klipper-toolchanger-easy` (KTC-easy), the jwellman80 fork
   that the Stealthchanger docs use. It is installed on the host with
   `git clone https://github.com/jwellman80/klipper-toolchanger-easy.git` and
@@ -65,9 +73,9 @@ questions are in `docs/build.md`.
 
 ## Bugs / known gaps
 
-- `config/printer.cfg` cannot start yet. The mainboard serial, the probe serial
-  and the five `canbus_uuid` values are placeholders, and no `[axiscope]`
-  section exists.
+- `config/printer.cfg` cannot start yet. The mainboard serial, the probe serial,
+  the five `canbus_uuid` values and the sexball pin are placeholders, and the
+  three `zswitch_*_pos` values are 0.
 - Nothing in this tree has been parsed by Klipper. The only checks so far are
   duplicate sections and tab characters in `printer.cfg`, and the include order
   around `[stepper_z]`.
@@ -77,6 +85,9 @@ questions are in `docs/build.md`.
   for a 350 mm bed. Both need the machine.
 - The probe accelerometer stays commented out. A V4 uses PA0 and a V3 uses PA3;
   the wrong pin puts the board in a boot loop.
+- Touch mode needs the nozzle at or below 150 C and metal within a few mm of the
+  bed surface. The SV08 bed is a spring steel sheet, so it should work, but this
+  is not checked.
 - Eight open items in `docs/build.md`: bed spacer height, power budget, belt
   length and type, OptoTap level and `detection_pin` polarity, the sexball
   switch pin and positions, whether the CNC mount fits around the metal opto
@@ -92,5 +103,5 @@ questions are in `docs/build.md`.
 
 Next: read the probe serial from `ls /dev/serial/by-id/` and the five EBB36 CAN
 UUIDs from `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0` into
-`config/cartographer.cfg` and the tool files. Then add `[axiscope]` with the
-sexball pin. Then the tree can be parsed by Klipper on the printer.
+`config/cartographer.cfg` and the tool files. Then the tree can be parsed by
+Klipper on the printer, and the sexball pin and its positions measured.
