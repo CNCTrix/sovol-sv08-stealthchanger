@@ -81,9 +81,10 @@ questions are in `docs/build.md`.
 - The hotends are Bambu Lab X1C types with a 100K NTC thermistor, beta 3950,
   and a 48 W, 24 V ceramic heater, which is 2 A each. The tool files use
   `sensor_type: Generic 3950`, `min_temp: 0`, `max_temp: 300`.
-- The 300 C limit governs, not the 320 C in the TZ 2.0 listing. The heater
-  cartridge and the NTC100 thermistor are both listed to 300 C, and the lowest
-  rated part sets the limit. The TZ 2.0 figure is for the metal hot end only.
+- The temperature limit and its reason are in `docs/build.md`, section Hotend
+  temperature limit. That is the only place that explains them. The tool files
+  give the value with a one line pointer, and `docs/references.md` gives only
+  what each source says.
 - The mainline config uses `quad_gantry_level` with four Z steppers, not
   `z_tilt`. So QGL is the right section for this gantry.
 - `docs/build.md` holds the build specification, the power budget and heat
@@ -101,12 +102,10 @@ questions are in `docs/build.md`.
 - Nothing in this tree has been parsed by Klipper. The start macro is rendered
   by Jinja2 outside Klipper, and `printer.cfg` has only the duplicate section,
   tab and include order checks.
-- The local copies of the tool files in this workspace are old and show
-  `max_temp: 300` without the new comment. GitHub is the source of truth.
-- With `max_temp: 300`, a target at or near 300 C will trip the limit on
-  overshoot. Keep print targets at about 295 C or below.
-- The 300 C figure is from the Bambu Lab store page and the thermistor range in
-  the Bambu wiki listing, not from a data sheet for these five parts.
+- The local copies of the tool files in this workspace are old and do not match
+  GitHub. GitHub is the source of truth.
+- The 300 C figure comes from the Bambu Lab store page and the thermistor range
+  in the Bambu wiki, not from a data sheet for these five parts.
 - The power numbers are a desk calculation, not a measurement. The 60 W of
   boards, fans and motors is an estimate. Check the real load with a clamp
   meter on the 24 V line during a cold start: one tool about 4.5 A, two about
