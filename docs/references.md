@@ -130,13 +130,11 @@ project claims.
   — the Bambu Lab X1/X1C nozzle sensor is an NTC, 100K at 25 C. Replacement
   NTC100 parts for the X1 and X1C are sold as 100K NTC 3950, R25 = 100K and
   B25/50 = 3950 K, range -10 to 300 C. Klipper's name for that curve is
-  `Generic 3950`, which the tool files use. That 300 C range is one of the two
-  figures that set the hotend limit in `docs/build.md`.
+  `Generic 3950`, which the tool files use.
 - <https://us.store.bambulab.com/products/ceramic-heater-x1c> — the X1C ceramic
   heater: 24 V, 48 W, so 2 A at 24 V, with a resistance of 10.8 to 13.2 ohm.
-  Top temperature 300 C, which is below the 320 C that the TZ 2.0 hotend
-  listing gives. The lowest rated part governs, so 300 C set the tool files'
-  `max_temp`. This is also the heater in the power budget: five at 10 A.
+  Top temperature 300 C, which is below the 320 C in the TZ 2.0 listing. This
+  is the heater in the power budget: five at 10 A.
 
 ## Other
 
