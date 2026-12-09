@@ -23,12 +23,74 @@ for this machine. A choice marked **To confirm** is not checked yet.
 
 - Stock SV08 power supply: printer main power (mainboard, steppers, bed).
 - Mean Well LRS-350-24, 24 V: Fysetc Hexa Distro Fusion only. The Hexa then
-  feeds all five toolheads.
-- **To confirm** the power budget. Five EBB36 boards can each pull 5 A for the
-  hotend. 5 x 5 A = 25 A at 24 V, and the LRS-350-24 gives 14.6 A at 24 V.
-  Do not heat five hotends at the same time unless the numbers are checked with
-  the DraftShift PowerCalc.
-- The Cartographer takes 5 V from its USB port. No 24 V feed to the probe.
+  feeds all five toolheads. The bed and the mainboard do not load it.
+- LRS-350-24 from the datasheet: 24 V, 14.6 A, 350.4 W, 88% typical
+  efficiency, built-in fan. Overload protection is 110 to 140% of the rated
+  power (385 to 490 W) in hiccup mode, so it recovers when the load drops.
+  The fan keeps it at full load in a warm room, but the datasheet derates the
+  output above a high ambient temperature. Keep it in open air, not in a closed
+  bay next to the heated bed.
+- The heater in the X1C hotend is a 48 W, 24 V ceramic heater (Bambu Lab store
+  spec: 48 W, resistance 10.8 to 13.2 ohm). Bambu's own page gives 40 W for
+  older units, and Trianglelab sells the TZ 2.0 hotend with either a 40 W or an
+  80 W heater. **To confirm**: the wattage of the five heaters in this build.
+  Read it off the ceramic, or measure the resistance (about 12 ohm = 48 W,
+  about 7.2 ohm = 80 W).
+- The 5 A figure is the EBB36 hotend port rating, not the heater. Five ports at
+  5 A is 25 A, but five 48 W heaters is 10 A. Use the heater wattage.
+
+### Power budget
+
+Other load on the 24 V rail, per tool, estimated: EBB36 about 1 W, hotend fan
+about 2 W, part fan about 4 W, extruder motor about 5 W. Call it 12 W, or 60 W
+for five tools. The worst case is a cold start, when every heater is at full
+power and the fans run.
+
+| Heater | Five heating at once | Plus 60 W of boards and fans | Of 350 W |
+| --- | --- | --- | --- |
+| 40 W | 200 W | 260 W | 74% |
+| 48 W | 240 W | 300 W | 86% |
+| 80 W | 400 W | 460 W | 131% |
+
+- 40 W heaters: five at once fits, with about a quarter of the supply left.
+- 48 W heaters: five at once fits on paper at 86%, but it leaves 50 W of
+  margin and no room for a part fan at full speed on top. Do not do it.
+- 80 W heaters: five at once is 131%, which is inside the overload trip band.
+  The supply would hiccup and the heaters would restart. Never do it.
+- Rule used here: keep the heaters and the rest of the load at or below 80% of
+  350 W, which is 280 W. That gives 220 W for heaters: five at 40 W, four at
+  48 W, two at 80 W.
+- Holding temperature is not the problem. A hotend holds its target on a low
+duty, roughly 25%. Five 48 W hotends at 220 C are about 60 W, plus 60 W of
+boards and fans, which is 120 W (34%).
+- So the supply does not have to change for this build. Only the heat-up order
+  has to be safe, and that is what `PRINT_START` now does.
+
+### Heat order
+
+`PRINT_START` heats one tool at a time and waits for it with `M109`. One 80 W
+heater plus the rest of the load is 140 W, which is 40% of the supply, so this
+order is safe for 40 W, 48 W and 80 W heaters.
+
+1. Bed from the stock supply. It does not use the LRS-350-24.
+2. Tool 0, then T1 to T4, each to 150 C in turn, with a wait.
+3. Home, QGL, mesh, pick up the first tool, touch.
+4. The first tool to its print temperature, with a wait.
+5. The other used tools to their print temperature, one at a time, each with a
+   wait.
+
+The cost is time: about 40 to 60 s per heater step, so a cold start with five
+tools takes several minutes more than a parallel heat. That is the trade for a
+350 W supply.
+
+During a print the order is already safe: one tool heats for the next change
+while the old one prints and the other three hold, so at most two heaters are
+near full power.
+
+- Wire the LRS-350-24 to the Hexa with 14 or 16 AWG. At 12.5 A the drop and the
+  heat in an 18 AWG pair are too much for a permanent run.
+- **To confirm**: the fuse or breaker on the LRS-350-24 input, and the mains
+  plug rating, once the real load is measured with the DraftShift PowerCalc.
 
 ## CAN network
 
@@ -91,6 +153,7 @@ for this machine. A choice marked **To confirm** is not checked yet.
 | Extruder motor | NEMA14 36 mm round pancake, 36BYG1204-A-6QHT, 1.8 degree, 200 full steps, 1 A rated, 10 tooth pinion, five units |
 | Hotend | Bambu Lab X1C type, the TZ 2.0 hardened nozzle version with a bimetallic heat break, five units |
 | Hotend limit | 320 C, and up to 35 mm3/s of flow with the TZ 2.0 hot end, from the listing |
+| Heater | 40 W or 48 W, 24 V, ceramic, from the X1C spec. The TZ 2.0 is also sold with an 80 W heater |
 | Hotend thermistor | 100K NTC, beta 3950 |
 | Toolhead board | Bigtreetech EBB36 V1.2, no MAX31865, five units |
 | Dock sensor | OptoTap PCB, one per tool |
@@ -256,16 +319,17 @@ both load and OrcaSlicer calls `PRINT_START`.
 
 The order is:
 
-1. `M140` and `M190` to the bed target.
-2. The tools this print uses warm to 150 C. No higher, because the touch probe
-   needs the nozzle at 150 C or below.
+1. `M140` and `M190` to the bed target. The bed is on the stock supply.
+2. The tools this print uses warm to 150 C, one at a time, each with `M109`.
+   No higher, because the touch probe needs the nozzle at 150 C or below.
 3. `G28`. The KTC-easy homing override homes Y, then X, then Z by scan. Scan
    does not touch the bed, so no tool is needed.
 4. `QUAD_GANTRY_LEVEL_BASE`, `G28 Z`, `BED_MESH_CALIBRATE_BASE`. The `_BASE`
    names skip the Sovol overrides, the same way the Sovol macros call them.
 5. `T{first}` to pick up the first tool.
 6. The touch step, if it is on and the macro exists.
-7. Final temperatures for the used tools, with `M109 T{first}` on the first.
+7. Final temperatures for the used tools, one at a time, first tool first, each
+   with `M109`. See the power section for why.
 
 The touch step is optional, through two variables in the macro:
 
@@ -293,6 +357,9 @@ while the old one is still printing:
 
     M104 S{temperature[next_extruder]} T[next_extruder]
 
+- That `M104` starts one heater, and the old tool holds its temperature, so two
+  heaters are near full power for a moment. That is safe with 48 W heaters
+  (about 160 W) and with 80 W heaters (about 220 W).
 - Not in the macro: a purge line. Use a brim or a skirt in OrcaSlicer, or add a
   prime line once the dock and bed positions are known.
 
@@ -321,11 +388,14 @@ Do these in order. Stop at the first one that fails.
    run `CARTOGRAPHER_TOUCH_HOME` by hand. Only after this works, print.
 9. PID_CALIBRATE on each tool, then the Axiscope XY offsets and the three
    sexball positions.
+10. Read the heater wattage off one ceramic heater before the first five-tool
+    print, and compare it with the power budget above.
 
 ## Open items
 
 1. Bed spacer height, measured on this printer.
-2. Power budget for five hotends on one 350 W supply.
+2. Heater wattage of the five hotends: 40 W, 48 W or 80 W. The heat order is
+   safe for all three, so this only decides how much time a start can save.
 3. Belt length and type.
 4. OptoTap logic level, its input pin on the EBB36, and the `detection_pin`
    polarity.
