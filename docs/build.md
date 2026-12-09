@@ -103,8 +103,7 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
 
 ### Sherpa Mini values
 
-From the Annex config block,
-<https://github.com/Annex-Engineering/ANNEX-Printer-Firmware/blob/main/Klipper_and_Klipper_Derivatives/Sherpa_Mini/Klipper_Config_Block.txt>:
+From the Annex config block:
 
 - `rotation_distance: 22.67895`, for the 5 mm shaft driven Bondtech gearset.
 - `gear_ratio: 50:10`, which is 5:1 for the Sherpa Mini with the 10 tooth
@@ -134,8 +133,11 @@ The X1C hotend thermistor is a 100K NTC with a 3950 beta. That is the Klipper
 - The OptoTap PCBs are not Z probes. Each one checks docking and undocking: the
   trigger on the shuttle shows the tool is fully seated. The signal goes to that
   tool's EBB36 and becomes the `detection_pin` of its `[tool]`, so the plugin can
-  verify a pickup (`require_tool_present: True` and the `verify:1` step in the
-  pickup path) and refuse a tool that is not there.
+  verify a pickup (`require_tool_present: False` plus `verify_tool_pickup`, and
+  the `verify:1` step in the pickup path) and refuse a tool that is not there.
+- `require_tool_present` is False on purpose. The printer starts with an empty
+  shuttle, and True would stop the first `INITIALIZE_TOOLCHANGER`. The KTC-easy
+  example gives the same advice for a probe on the shuttle.
 - **To confirm**: the `detection_pin` polarity. The plugin reads a triggered pin
   as absent, and the opto trigger sits on the shuttle, so the pin may need a `!`.
 - The gantry level is `[quad_gantry_level]`. The mainline config has four Z
@@ -203,8 +205,7 @@ The X1C hotend thermistor is a 100K NTC with a 3950 beta. That is the Klipper
   Rappetor mainline `printer.cfg`; the stock toolhead sections are removed.
 - Probe: `config/cartographer.cfg`, included before `[stepper_z]`.
 - Tool changing: `klipper-toolchanger-easy` (KTC-easy), the fork by jwellman80
-  (averen) that the Stealthchanger docs use. Its overview is
-  <https://stealthchanger.com/software/ktc-easy/>.
+  (averen) that the Stealthchanger docs use.
 - The KTC-easy overview gives one prerequisite: a Klipper printer that already
   works. So the order is: mainline Klipper on the stock board and bed first, a
   first print, then the toolchanger software. This tree cannot start Klipper on
@@ -221,8 +222,9 @@ The X1C hotend thermistor is a 100K NTC with a 3950 beta. That is the Klipper
 - The installer makes `~/printer_data/config/toolchanger/` with
   `readonly-configs/` (symlinked macros) and `tools/`. This repository keeps the
   files it owns in `config/toolchanger/`: `toolchanger-include.cfg`,
-  `toolchanger-config.cfg` and `tools/T0.cfg` to `T4.cfg`. Copying `config/` onto
-  the printer replaces the installer's copies of those two files and the tools.
+  `toolchanger-config.cfg`, `print_start.cfg` and `tools/T0.cfg` to `T4.cfg`.
+  Copying `config/` onto the printer replaces the installer's copies of the
+  config file and the tools.
 - `printer.cfg` includes `toolchanger/toolchanger-include.cfg`. That is our own
   copy of the plugin's include list, because `calibrate-offsets.cfg` must stay
   out. `tool_detection.cfg` stays out too: it is for TAP, and this printer
@@ -234,12 +236,48 @@ The X1C hotend thermistor is a 100K NTC with a 3950 beta. That is the Klipper
   The stock config has no X or Y endstop switch.
 - KTC-easy also gives deadband heating (`SET_TEMPERATURE_WITH_DEADBAND`), so a
   tool change does not wait for an exact temperature. The deadband is 4.0 C.
+  It also gives `M104` and `M109` with a `T` parameter, and those two load after
+  the Sovol copies, so the tool versions win.
 - Add a Moonraker update manager entry for the plugin, as the install page shows,
   so it can update itself.
-- Slicer: OrcaSlicer with a five-tool profile. KTC-easy expects the tool change
-  G-code to set the new tool temperature (`M104 S{temperature[next_extruder]}
-  T[next_extruder]`) and a `VERIFY_TOOL_DETECTED ASYNC=1` in the after-layer
-  G-code.
+
+### PRINT_START
+
+`config/toolchanger/print_start.cfg` holds the five tool start. The Sovol
+`START_PRINT` stays in `sovol-macros.cfg`; this macro has a different name, so
+both load and OrcaSlicer calls `PRINT_START`.
+
+The order is:
+
+1. `M140` and `M190` to the bed target.
+2. The tools this print uses warm to 150 C. No higher, because the touch probe
+   needs the nozzle at 150 C or below.
+3. `G28`. The KTC-easy homing override homes Y, then X, then Z by scan. Scan
+   does not touch the bed, so no tool is needed.
+4. `QUAD_GANTRY_LEVEL_BASE`, `G28 Z`, `BED_MESH_CALIBRATE_BASE`. The `_BASE`
+   names skip the Sovol overrides, the same way the Sovol macros call them.
+5. `T{first}` to pick up the first tool, then `CARTOGRAPHER_TOUCH_HOME`. This
+   is the one probe move that touches the bed, and it sets the Z reference for
+   that nozzle.
+6. Final temperatures for the used tools, with `M109 T{first}` on the first.
+
+Slicer start G-code for OrcaSlicer:
+
+    PRINT_START BED=[bed_temperature_initial_layer_single] TOOL=[initial_tool] {if is_extruder_used[0]}T0_TEMP={first_layer_temperature[0]}{endif} {if is_extruder_used[1]}T1_TEMP={first_layer_temperature[1]}{endif} {if is_extruder_used[2]}T2_TEMP={first_layer_temperature[2]}{endif} {if is_extruder_used[3]}T3_TEMP={first_layer_temperature[3]}{endif} {if is_extruder_used[4]}T4_TEMP={first_layer_temperature[4]}{endif}
+
+Before-layer-change G-code, to catch a tool that drops out:
+
+    VERIFY_TOOL_DETECTED ASYNC=1
+
+Before each tool change, from the KTC-easy example, so the new tool heats
+while the old one is still printing:
+
+    M104 S{temperature[next_extruder]} T[next_extruder]
+
+- **To confirm**: `CARTOGRAPHER_TOUCH_HOME` is the macro name of the installed
+  Cartographer plugin, and the touch works with the first tool at 150 C.
+- Not in the macro: a purge line. Use a brim or a skirt in OrcaSlicer, or add a
+  prime line once the dock and bed positions are known.
 
 ## Open items
 
