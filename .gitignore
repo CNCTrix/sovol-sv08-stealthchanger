@@ -16,3 +16,8 @@ Thumbs.db
 
 # Local backups live outside the repository and are never committed.
 _backups/
+
+# Python, for scripts/check_config.py
+.venv/
+__pycache__/
+*.pyc
