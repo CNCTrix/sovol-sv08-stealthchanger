@@ -47,6 +47,11 @@ project claims.
   14 IO, 24 V to 5 V at 3 A. Input 11-24 V. 120 ohm termination by default,
   removed at JP1. 5 V source jumper: USB 5 V to flash, DC 5 V to run. DIN
   mount STL is linked.
+- <https://www.meanwell.com/Upload/PDF/LRS-350/LRS-350-SPEC.PDF> — the LRS-350
+  series datasheet. The 24 V model is 14.6 A and 350.4 W at 88% typical
+  efficiency, with a built-in fan. Overload protection is 110 to 140% of the
+  rated power in hiccup mode. The datasheet has a derating curve against the
+  ambient temperature, so the supply needs open air.
 - <https://docs.cartographer3d.com/cartographer-probe/installation-and-setup/software-configuration/klipper-setup/>
   — Cartographer Klipper setup. A USB probe uses `serial:` in
   `[mcu cartographer]`, a CAN probe uses `canbus_uuid:`. The serial comes from
@@ -126,6 +131,11 @@ project claims.
   NTC100 parts for the X1 and X1C are sold as 100K NTC 3950, R25 = 100K and
   B25/50 = 3950 K, range -10 to 300 C. Klipper's name for that curve is
   `Generic 3950`, which the tool files use.
+- <https://us.store.bambulab.com/products/ceramic-heater-x1c> — the X1C ceramic
+  heater: 24 V, 48 W, so 2 A at 24 V, with a resistance of 10.8 to 13.2 ohm.
+  Bambu Lab gives 300 C as the top temperature for this heater, which is lower
+  than the 320 C that the TZ 2.0 hotend listing gives. The config uses 320.
+  This is the heater in the power budget: five of them at 10 A.
 
 ## Other
 
