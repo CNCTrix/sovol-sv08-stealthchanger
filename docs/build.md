@@ -62,6 +62,10 @@ for this machine. A choice marked **To confirm** is not checked yet.
 - The plugin is `cartographer3d-plugin`. It uses `[cartographer]`. The older
   plugin used `[scanner]`, and the current docs say to remove every `[scanner]`
   section, so this build has none.
+- There is no `mode:` line. The old `[scanner]` plugin took `mode: touch`. The
+  current plugin has no mode option: scan and touch are two optional sections,
+  `[cartographer scan]` and `[cartographer touch]`, and both use their defaults.
+  `G28`, QGL and the mesh scan; `CARTOGRAPHER_TOUCH_HOME` touches the bed once.
 - The probe sections must load before `[stepper_z]`, or Klipper stops with
   "Unknown pin chip name 'probe'". The include sits near the top of
   `printer.cfg`.
@@ -84,6 +88,7 @@ for this machine. A choice marked **To confirm** is not checked yet.
 | --- | --- |
 | Toolhead | Dragonburner, five units |
 | Extruder | Sherpa Mini, five units |
+| Extruder motor | NEMA14 36 mm round pancake, 36BYG1204-A-6QHT, 1.8 degree, 200 full steps, 1 A rated, five units |
 | Hotend | Bambu Lab X1C clone V2 |
 | Toolhead board | Bigtreetech EBB36 V1.2, no MAX31865, five units |
 | Dock sensor | OptoTap PCB, one per tool |
@@ -94,9 +99,28 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
 - Each OptoTap connects to an input of its own EBB36. It reports that the tool
   is seated, it is not a Z probe.
 - **To confirm**: the OptoTap logic level is set to match the EBB36 input.
-- **To confirm**: the thermistor type of the X1C clone V2, and the gear ratio and
-  `rotation_distance` of the Sherpa Mini. The tool files use the values from the
-  KTC-easy example and mark them.
+
+### Sherpa Mini values
+
+From the Annex config block,
+<https://github.com/Annex-Engineering/ANNEX-Printer-Firmware/blob/main/Klipper_and_Klipper_Derivatives/Sherpa_Mini/Klipper_Config_Block.txt>:
+
+- `rotation_distance: 22.67895`, for the 5 mm shaft driven Bondtech gearset.
+- `microsteps: 16`, `full_steps_per_rotation: 200` for a 1.8 degree motor.
+- `run_current: 0.30` A RMS at the low end, `0.35` at the high end. The tool
+  files use 0.30. Five extruders at 0.35 A would also be well inside the TMC2209
+  limit.
+- `interpolate: True`.
+- Gear ratio from the Annex block: `50:8` for the Sherpa Mini 8 tooth motor,
+  `50:10` for the standard 10 tooth motor. That is 6.25:1 and 5:1.
+- **To confirm**: the pinion on 36BYG1204-A-6QHT. The model number does not give
+  the tooth count. The tool files use `50:8`, the value Annex gives for the
+  Sherpa Mini motor. Change it to `50:10` if the pinion has 10 teeth.
+- **To confirm**: the motor has a pinion at all. The Sherpa Mini is driven by a
+  pinion on the pancake motor. A plain 5 mm shaft motor will not turn it, even
+  though shops list the same body as fitting the Orbiter and the Sherpa.
+- **To confirm**: the thermistor type of the X1C clone V2. The tool files use
+  `ATC Semitec 104NT-4-R025H42G` from the KTC-easy example.
 
 ## Probes and calibration
 
@@ -224,3 +248,4 @@ EBB36 V1.2 facts from the BTT wiki: STM32G0B1CBT6 MCU, 12-24 V input at 6 A,
    place. The mount was made to replace that trigger.
 7. CAN termination on the Hexa with one connector free.
 8. Where the Axiscope offsets are entered: by the tool, or by hand.
+9. The motor pinion: tooth count on 36BYG1204-A-6QHT, and whether it has one.
