@@ -62,10 +62,13 @@ questions are in `docs/build.md`.
   `interpolate: True`.
 - The motor on all five tools is the NEMA14 36 mm round pancake
   36BYG1204-A-6QHT: 1.8 degree, 200 full steps, 1 A rated, 10 tooth pinion.
+- The hotends are Bambu Lab X1C types, the TZ 2.0 hardened nozzle version, with
+  a 100K NTC thermistor, beta 3950. The tool files use `sensor_type: Generic
+  3950`, `min_temp: 0`, `max_temp: 300`.
 - The mainline config uses `quad_gantry_level` with four Z steppers, not
   `z_tilt`. So QGL is the right section for this gantry.
-- `docs/build.md` holds the build specification with the Sherpa values and the
-  motor. `docs/references.md` holds the links read, each with a note.
+- `docs/build.md` holds the build specification with the Sherpa and thermistor
+  values. `docs/references.md` holds the links read, each with a note.
 - Work goes through the GitHub repository only. A cloud session edits and pushes
   through the GitHub API; the local clone is not needed for that.
 
@@ -77,6 +80,10 @@ questions are in `docs/build.md`.
 - Nothing in this tree has been parsed by Klipper. The only checks so far are
   duplicate sections and tab characters in `printer.cfg`, and the include order
   around `[stepper_z]`.
+- The PID values in the tool files are from the KTC-easy example, not from this
+  hotend. Run PID_CALIBRATE on each tool after the first heat.
+- The temperature reading is not checked. `Generic 3950` matches the 100K 3950
+  NTC that Bambu Lab uses, but a wrong type would read a false temperature.
 - The X/Y sensorless homing values, `homing_current: 1.1` and the dock paths come
   from the stock config and the Stealthchanger docs, not from this machine.
 - The Cartographer `x_offset` and `y_offset` are 0, and the mesh area is a guess
@@ -86,8 +93,6 @@ questions are in `docs/build.md`.
 - Touch mode needs the nozzle at or below 150 C and metal within a few mm of the
   bed surface. The SV08 bed is a spring steel sheet, so it should work, but this
   is not checked.
-- The hotend `sensor_type` is still the one from the KTC-easy example. The X1C
-  clone V2 thermistor is not confirmed.
 - Eight open items in `docs/build.md`: bed spacer height, power budget, belt
   length and type, OptoTap level and `detection_pin` polarity, the sexball
   switch pin and positions, whether the CNC mount fits around the metal opto
