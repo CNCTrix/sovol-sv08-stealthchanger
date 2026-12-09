@@ -57,12 +57,15 @@ questions are in `docs/build.md`.
   mcu, extruder, heater fan, part fan, `[tool]`, `[gcode_macro Tn]` and a
   `detection_pin` for the OptoTap.
 - `config/toolchanger/print_start.cfg` holds `PRINT_START` for five tools:
-  bed heat, used tools to 150 C, `G28`, `QUAD_GANTRY_LEVEL_BASE`, `G28 Z`,
-  `BED_MESH_CALIBRATE_BASE`, `T{first}`, the optional touch, then the final tool
-  temperatures. The touch step reads `variable_touch` (1 runs, 0 skips) and
-  `variable_touch_macro`, and it checks that the macro name exists in the config
-  before the call, so a plugin with another name prints a message and the start
-  goes on. The Sovol `START_PRINT` stays next to it.
+  bed heat, used tools to 150 C one at a time, `G28`,
+  `QUAD_GANTRY_LEVEL_BASE`, `G28 Z`, `BED_MESH_CALIBRATE_BASE`, `T{first}`, the
+  optional touch, then the final tool temperatures one at a time. The touch
+  step reads `variable_touch` (1 runs, 0 skips) and `variable_touch_macro`, and
+  it checks that the macro name exists in the config before the call. The Sovol
+  `START_PRINT` stays next to it.
+- The heat order is one tool at a time with `M109`, in tool order, first tool
+  first for the final ramp. That keeps one heater at full power, which is safe
+  for 40 W, 48 W and 80 W heaters on the 350 W supply.
 - The extruder values come from the Annex Sherpa Mini config block:
   `rotation_distance: 22.67895`, `gear_ratio: 50:10` (5:1 with the 10 tooth
   motor), `microsteps: 16`, `full_steps_per_rotation: 200`, `run_current: 0.30`
@@ -74,9 +77,9 @@ questions are in `docs/build.md`.
   `max_temp: 320`, because the listing gives 320 C as the top temperature.
 - The mainline config uses `quad_gantry_level` with four Z steppers, not
   `z_tilt`. So QGL is the right section for this gantry.
-- `docs/build.md` holds the build specification, the `PRINT_START` notes and a
-  first start checklist in nine steps. `docs/references.md` holds the links
-  read, each with a note.
+- `docs/build.md` holds the build specification, the power budget and heat
+  order, the `PRINT_START` notes and a first start checklist in ten steps.
+  `docs/references.md` holds the links read, each with a note.
 - Work goes through the GitHub repository only. A cloud session edits and pushes
   through the GitHub API; the local clone is not needed for that.
 
@@ -88,6 +91,11 @@ questions are in `docs/build.md`.
 - Nothing in this tree has been parsed by Klipper. The only checks so far are
   duplicate sections and tab characters in `printer.cfg`, the include order
   around `[stepper_z]`, and brace and block balance in `print_start.cfg`.
+- The power numbers are a desk calculation, not a measurement. The 60 W of
+  boards, fans and motors is an estimate. Check the real load with the
+  DraftShift PowerCalc or a clamp meter on the 24 V line.
+- The heater wattage is not known: 40 W, 48 W and 80 W are all sold for this
+  hotend family. The heat order is safe for all three.
 - A touch that runs and fails still stops the start: Klipper stops on a macro
   error. The guarded name check only covers a macro that is missing or has
   another name. The fix is `variable_touch: 0`.
@@ -107,12 +115,10 @@ questions are in `docs/build.md`.
 - Touch mode needs the nozzle at or below 150 C and metal within a few mm of the
   bed surface. The SV08 bed is a spring steel sheet, so it should work, but this
   is not checked.
-- Eight open items in `docs/build.md`: bed spacer height, power budget, belt
+- Eight open items in `docs/build.md`: bed spacer height, heater wattage, belt
   length and type, OptoTap level and `detection_pin` polarity, the sexball
   switch pin and positions, whether the CNC mount fits around the metal opto
   trigger, CAN termination, and where the Axiscope offsets are entered.
-- Power risk: five hotends at up to 5 A each is 25 A at 24 V, and the
-  LRS-350-24 gives 14.6 A at 24 V. Not checked with PowerCalc yet.
 - No source was read for the Fysetc CNC Shuttle or the OptoTap.
 - The cloud session cannot see `G:\Projects`; `/mnt/g` and `/g` do not exist
   there. Clone with the command in `README.md` when a session runs on the PC.
@@ -123,4 +129,5 @@ questions are in `docs/build.md`.
 Next: read the probe serial from `ls /dev/serial/by-id/` and the five EBB36 CAN
 UUIDs from `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0` into
 `config/cartographer.cfg` and the tool files. Then follow the first start
-checklist in `docs/build.md`, step 1 first.
+checklist in `docs/build.md`, step 1 first, and read the heater wattage for
+step 10.
