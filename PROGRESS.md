@@ -50,25 +50,30 @@ questions are in `docs/build.md`.
   needs `[tools_calibrate]`, and it and Axiscope both use the
   `probe_multi_axis` chip. `tool_detection.cfg` stays out too: it is for TAP.
 - `config/toolchanger/toolchanger-config.cfg` has `[rounded_path]`,
-  `[force_move]`, the Stealthchanger dock paths, `require_tool_present: True`,
-  and `homing_override_config` set for sensorless X and Y.
+  `[force_move]`, the Stealthchanger dock paths, `require_tool_present: False`,
+  and `homing_override_config` set for sensorless X and Y. False is needed
+  because the printer starts with an empty shuttle; a pickup is still checked
+  by the OptoTap and `verify_tool_pickup`.
 - `config/toolchanger/tools/T0.cfg` to `T4.cfg` hold all five tools: own EBB36
   mcu, extruder, heater fan, part fan, `[tool]`, `[gcode_macro Tn]` and a
   `detection_pin` for the OptoTap.
+- `config/toolchanger/print_start.cfg` holds `PRINT_START` for five tools:
+  bed heat, used tools to 150 C, `G28`, `QUAD_GANTRY_LEVEL_BASE`, `G28 Z`,
+  `BED_MESH_CALIBRATE_BASE`, `T{first}`, `CARTOGRAPHER_TOUCH_HOME`, then the
+  final tool temperatures. The Sovol `START_PRINT` stays next to it.
 - The extruder values come from the Annex Sherpa Mini config block:
   `rotation_distance: 22.67895`, `gear_ratio: 50:10` (5:1 with the 10 tooth
   motor), `microsteps: 16`, `full_steps_per_rotation: 200`, `run_current: 0.30`
-  A RMS (Annex gives 0.30 as the low end and 0.35 as the high end),
-  `interpolate: True`.
+  A RMS, `interpolate: True`.
 - The motor on all five tools is the NEMA14 36 mm round pancake
   36BYG1204-A-6QHT: 1.8 degree, 200 full steps, 1 A rated, 10 tooth pinion.
-- The hotends are Bambu Lab X1C types, the TZ 2.0 hardened nozzle version, with
-  a 100K NTC thermistor, beta 3950. The tool files use `sensor_type: Generic
-  3950`, `min_temp: 0`, `max_temp: 300`.
+- The hotends are Bambu Lab X1C types with a 100K NTC thermistor, beta 3950.
+  The tool files use `sensor_type: Generic 3950`, `min_temp: 0`,
+  `max_temp: 300`.
 - The mainline config uses `quad_gantry_level` with four Z steppers, not
   `z_tilt`. So QGL is the right section for this gantry.
-- `docs/build.md` holds the build specification with the Sherpa and thermistor
-  values. `docs/references.md` holds the links read, each with a note.
+- `docs/build.md` holds the build specification. `docs/references.md` holds the
+  links read, each with a note.
 - Work goes through the GitHub repository only. A cloud session edits and pushes
   through the GitHub API; the local clone is not needed for that.
 
@@ -78,8 +83,11 @@ questions are in `docs/build.md`.
   the five `canbus_uuid` values and the sexball pin are placeholders, and the
   three `zswitch_*_pos` values are 0.
 - Nothing in this tree has been parsed by Klipper. The only checks so far are
-  duplicate sections and tab characters in `printer.cfg`, and the include order
-  around `[stepper_z]`.
+  duplicate sections and tab characters in `printer.cfg`, the include order
+  around `[stepper_z]`, and brace and block balance in `print_start.cfg`.
+- `CARTOGRAPHER_TOUCH_HOME` in `PRINT_START` is written from the Cartographer
+  docs and has not been run. If the plugin names the macro differently, the
+  start stops there.
 - The PID values in the tool files are from the KTC-easy example, not from this
   hotend. Run PID_CALIBRATE on each tool after the first heat.
 - The temperature reading is not checked. `Generic 3950` matches the 100K 3950
@@ -109,4 +117,4 @@ questions are in `docs/build.md`.
 Next: read the probe serial from `ls /dev/serial/by-id/` and the five EBB36 CAN
 UUIDs from `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0` into
 `config/cartographer.cfg` and the tool files. Then the tree can be parsed by
-Klipper on the printer.
+Klipper on the printer, and the start macro can run for the first time.
