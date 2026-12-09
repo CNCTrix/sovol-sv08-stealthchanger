@@ -51,6 +51,14 @@ project claims.
   — Cartographer Klipper setup. A USB probe uses `serial:` in
   `[mcu cartographer]`, a CAN probe uses `canbus_uuid:`. The serial comes from
   `ls /dev/serial/by-id/`.
+- <https://docs.cartographer3d.com/cartographer-probe/reference/configuration-reference>
+  — the current plugin's options: `[cartographer]`, `[cartographer scan]`,
+  `[cartographer touch]`, `[bed_mesh]`, `[cartographer coil]`. There is no
+  `mode:` option; scan and touch are separate sections with defaults.
+- <https://docs.cartographer3d.com/cartographer-probe/classic-vs-survey-touch/>
+  — scan against touch: `G28`, QGL and the mesh scan; `CARTOGRAPHER_TOUCH_HOME`
+  touches the bed once to set the Z reference, with the nozzle at or below
+  150 C and metal within a few mm of the bed surface.
 - <https://docs.cartographer3d.com/cartographer-probe/firmware/switching-protocols>
   — switching a Cartographer between USB and CAN. The protocol is set by the
   bootloader and the firmware. V4 ships with USB firmware; the reverse switch
@@ -83,10 +91,19 @@ project claims.
   hold `[mcu]`, `[extruder]`, `[tmc2209]`, `[heater_fan]`, `[fan_generic]`,
   `[tool]` and `[gcode_macro Tn]`. `[tool_probe]` is for TAP only;
   `detection_pin` in `[tool]` is the presence switch for other probes.
+- <https://stealthchanger.com/software/ktc-easy/> — KTC-easy overview: per
+  tool settings, tool detection, per tool calibration, rounded paths, and
+  deadband heating. Its one prerequisite is a Klipper printer that works.
 - <https://stealthchanger.com/software/ktc-easy/install> — install page: clone
   and `./install.sh`, the file layout under `~/printer_data/config/toolchanger/`,
   the `[include toolchanger/readonly-configs/toolchanger-include.cfg]` line, and
   the Moonraker update manager entry.
+- <https://stealthchanger.com/software/ktc-easy/configuration/toolchanger> —
+  the toolchanger config: `[rounded_path]`, `[force_move]`, `[toolchanger]`, the
+  homing override, `_CALIBRATION_SWITCH` and `[tools_calibrate]`.
+- <https://stealthchanger.com/software/ktc-easy/configuration/tool> — the tool
+  file: `[mcu]`, `[extruder]`, `[tmc2209]`, `[heater_fan]`, `[fan_generic]`,
+  `[tool]`, `[tool_probe]` and `[gcode_macro Tn]`.
 - <https://github.com/viesturz/klipper-toolchanger> — the upstream plugin that
   KTC-easy forks: tools, offsets, rounded paths, tool probes.
   `tools_calibrate.md` covers `[tools_calibrate]`, `TOOL_LOCATE_SENSOR`,
@@ -98,6 +115,17 @@ project claims.
 
 - <https://github.com/Annex-Engineering/Sherpa_Mini-Extruder> — extruder CAD
   and assembly for the five Sherpa Mini units.
+- <https://github.com/Annex-Engineering/ANNEX-Printer-Firmware/blob/main/Klipper_and_Klipper_Derivatives/Sherpa_Mini/Klipper_Config_Block.txt>
+  — the Sherpa Mini Klipper block that the tool files use:
+  `rotation_distance: 22.67895`, `gear_ratio: 50:10` for the 10 tooth motor
+  (`50:8` for the 8 tooth one), `microsteps: 16`,
+  `full_steps_per_rotation: 200`, `run_current: 0.30` A RMS (0.35 at the high
+  end), `interpolate: True`.
+- <https://wiki.bambulab.com/en/x1/troubleshooting/hmscode/0300_0200_0001_0007>
+  — the Bambu Lab X1/X1C nozzle sensor is an NTC, 100K at 25 C. Replacement
+  NTC100 parts for the X1 and X1C are sold as 100K NTC 3950, R25 = 100K and
+  B25/50 = 3950 K, range -10 to 300 C. Klipper's name for that curve is
+  `Generic 3950`, which the tool files use.
 
 ## Other
 
