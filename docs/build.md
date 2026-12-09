@@ -49,32 +49,35 @@ power and the fans run.
 | Four tools heating | 192 W | 252 W | 72% |
 | Five tools heating | 240 W | 300 W | 86% |
 
-- Rule used here: keep the total at or below 80% of 350 W, which is 280 W. That
-  allows four heaters at once (252 W), but not five (300 W).
-- Five heaters at once is not a fault: 86% is inside the rating. It leaves 50 W
-  of margin and no room for a part fan at full speed on top, so do not do it.
+- Chosen limit: two heaters at once. That is 156 W, 45% of the supply, with
+  194 W left for the rest.
+- The rule behind it: keep the total at or below 80% of 350 W, which is 280 W.
+  Two heaters leave more room than that rule asks for, and they cut the heat
+  time in half against one at a time.
+- Four heaters (252 W) is inside the 80% rule but too close for a start that
+  also runs fans and motors. Five (300 W) is 86% and leaves no room for a part
+  fan at full speed on top, so it stays out.
 - Holding temperature is not the problem. A hotend holds its target on a low
   duty, roughly 25%. Five hotends at 220 C are about 60 W, plus 60 W of boards
   and fans, which is 120 W (34%).
 - So the supply does not have to change for this build. Only the heat-up order
-  has to stay inside the rule.
+  has to stay inside the limit.
 
 ### Heat order
 
-`PRINT_START` heats one tool at a time and waits for it with `M109`, which is
-108 W, or 31% of the supply.
+`PRINT_START` heats in pairs: T0 with T1, T2 with T3, then T4 on its own. The
+first heater starts with `M104`, which returns at once, and the second one is
+waited for with `M109`. A last `M109` on the first heater costs almost no time,
+because it heated during the wait. So no more than two heaters are at full
+power at one time, which is 156 W.
 
 1. Bed from the stock supply. It does not use the LRS-350-24.
-2. Tool 0, then T1 to T4, each to 150 C in turn, with a wait.
+2. T0 with T1 to 150 C, then T2 with T3, then T4. Tools the print does not use
+   are skipped, so a print with T0 and T1 only heats one pair.
 3. Home, QGL, mesh, pick up the first tool, touch.
-4. The first tool to its print temperature, with a wait.
-5. The other used tools to their print temperature, one at a time, each with a
-   wait.
-
-The cost is time: about 40 to 60 s per heater step, so a cold start with five
-tools takes several minutes more than a parallel heat. Two tools at once is also
-inside the rule (156 W, 45%), so the macro can be changed to pairs if a faster
-start is worth it. Do not go to five at once.
+4. The first tool to its print temperature alone, so the print can start the
+   moment the others are ready.
+5. The other used tools to their print temperature, in pairs.
 
 During a print the order is already safe: one tool heats for the next change
 while the old one prints and the other three hold, so at most two heaters are
@@ -313,16 +316,17 @@ both load and OrcaSlicer calls `PRINT_START`.
 The order is:
 
 1. `M140` and `M190` to the bed target. The bed is on the stock supply.
-2. The tools this print uses warm to 150 C, one at a time, each with `M109`.
-   No higher, because the touch probe needs the nozzle at 150 C or below.
+2. The tools this print uses warm to 150 C, in pairs, with `M104` straight
+   followed by `M109`. No higher, because the touch probe needs the nozzle at
+   150 C or below.
 3. `G28`. The KTC-easy homing override homes Y, then X, then Z by scan. Scan
    does not touch the bed, so no tool is needed.
 4. `QUAD_GANTRY_LEVEL_BASE`, `G28 Z`, `BED_MESH_CALIBRATE_BASE`. The `_BASE`
    names skip the Sovol overrides, the same way the Sovol macros call them.
 5. `T{first}` to pick up the first tool.
 6. The touch step, if it is on and the macro exists.
-7. Final temperatures for the used tools, one at a time, first tool first, each
-   with `M109`. See the power section for why.
+7. The first tool to its print temperature, then the other used tools in pairs.
+   See the power section for why.
 
 The touch step is optional, through two variables in the macro:
 
@@ -377,9 +381,9 @@ Do these in order. Stop at the first one that fails.
    `BED_MESH_CALIBRATE`. Check the mesh stays on the bed, and set `x_offset` and
    `y_offset` if the probe is not where the config says.
 8. Heat T0 to 150 C and read the temperature. Check the 24 V line with a clamp
-   meter while it heats: one tool is about 108 W, or 4.5 A. Then set
-   `variable_touch: 1` and run `CARTOGRAPHER_TOUCH_HOME` by hand. Only after
-   this works, print.
+   meter while it heats: one tool is about 108 W, or 4.5 A; two tools are about
+   156 W, or 6.5 A. Then set `variable_touch: 1` and run
+   `CARTOGRAPHER_TOUCH_HOME` by hand. Only after this works, print.
 9. PID_CALIBRATE on each tool, then the Axiscope XY offsets and the three
    sexball positions.
 
