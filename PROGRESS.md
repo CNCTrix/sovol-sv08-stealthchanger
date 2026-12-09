@@ -56,7 +56,7 @@ questions are in `docs/build.md`.
   because the printer starts with an empty shuttle.
 - `config/toolchanger/tools/T0.cfg` to `T4.cfg` hold all five tools: own EBB36
   mcu, extruder, heater fan, part fan, `[tool]`, `[gcode_macro Tn]` and a
-  `detection_pin` for the OptoTap.
+  `detection_pin` for the OptoTap. All five use `max_temp: 300`.
 - `config/toolchanger/print_start.cfg` holds `PRINT_START` for five tools:
   bed heat, used tools to 150 C in pairs, `G28`, `QUAD_GANTRY_LEVEL_BASE`,
   `G28 Z`, `BED_MESH_CALIBRATE_BASE`, `T{first}`, the optional touch, then the
@@ -80,13 +80,16 @@ questions are in `docs/build.md`.
   36BYG1204-A-6QHT: 1.8 degree, 200 full steps, 1 A rated, 10 tooth pinion.
 - The hotends are Bambu Lab X1C types with a 100K NTC thermistor, beta 3950,
   and a 48 W, 24 V ceramic heater, which is 2 A each. The tool files use
-  `sensor_type: Generic 3950`, `min_temp: 0`, `max_temp: 320`, because the
-  listing gives 320 C as the top temperature.
+  `sensor_type: Generic 3950`, `min_temp: 0`, `max_temp: 300`.
+- The 300 C limit governs, not the 320 C in the TZ 2.0 listing. The heater
+  cartridge and the NTC100 thermistor are both listed to 300 C, and the lowest
+  rated part sets the limit. The TZ 2.0 figure is for the metal hot end only.
 - The mainline config uses `quad_gantry_level` with four Z steppers, not
   `z_tilt`. So QGL is the right section for this gantry.
 - `docs/build.md` holds the build specification, the power budget and heat
-  order, the `PRINT_START` notes and a first start checklist in nine steps.
-  `docs/references.md` holds the links read, each with a note.
+  order, the temperature limit, the `PRINT_START` notes and a first start
+  checklist in nine steps. `docs/references.md` holds the links read, each with
+  a note.
 - Work goes through the GitHub repository only. A cloud session edits and pushes
   through the GitHub API; the local clone is not needed for that.
 
@@ -98,6 +101,12 @@ questions are in `docs/build.md`.
 - Nothing in this tree has been parsed by Klipper. The start macro is rendered
   by Jinja2 outside Klipper, and `printer.cfg` has only the duplicate section,
   tab and include order checks.
+- The local copies of the tool files in this workspace are old and show
+  `max_temp: 300` without the new comment. GitHub is the source of truth.
+- With `max_temp: 300`, a target at or near 300 C will trip the limit on
+  overshoot. Keep print targets at about 295 C or below.
+- The 300 C figure is from the Bambu Lab store page and the thermistor range in
+  the Bambu wiki listing, not from a data sheet for these five parts.
 - The power numbers are a desk calculation, not a measurement. The 60 W of
   boards, fans and motors is an estimate. Check the real load with a clamp
   meter on the 24 V line during a cold start: one tool about 4.5 A, two about
@@ -105,9 +114,6 @@ questions are in `docs/build.md`.
 - A touch that runs and fails still stops the start: Klipper stops on a macro
   error. The guarded name check only covers a macro that is missing or has
   another name. The fix is `variable_touch: 0`.
-- The 320 C top limit comes from the seller's listing, not from a data sheet.
-  The thermistor and the heater cartridge are the parts that limit it in
-  practice, and neither is checked here.
 - The PID values in the tool files are from the KTC-easy example, not from this
   hotend. Run PID_CALIBRATE on each tool after the first heat.
 - The temperature reading is not checked. `Generic 3950` matches the 100K 3950
