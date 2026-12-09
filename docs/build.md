@@ -34,6 +34,8 @@ for this machine. A choice marked **To confirm** is not checked yet.
   resistance of 10.8 to 13.2 ohm; older units were 40 W.
 - The 5 A figure is the EBB36 hotend port rating, not the heater. Five ports at
   5 A is 25 A, but five 48 W heaters is 10 A.
+- A full-load test with all five heaters on, at 240 W, is not part of any
+  normal start: the start heats two at a time (see Heat order).
 
 ### Power budget
 
@@ -59,7 +61,9 @@ power and the fans run.
   fan at full speed on top, so it stays out.
 - Holding temperature is not the problem. A hotend holds its target on a low
   duty, roughly 25%. Five hotends at 220 C are about 60 W, plus 60 W of boards
-  and fans, which is 120 W (34%).
+  and fans, which is 120 W (34%). The 300 C limit does not change this: no
+  print in this build holds a nozzle above about 300 C, and a higher target
+  would raise the duty, not the heater rating.
 - So the supply does not have to change for this build. Only the heat-up order
   has to stay inside the limit.
 
@@ -83,6 +87,8 @@ During a print the order is already safe: one tool heats for the next change
 while the old one prints and the other three hold, so at most two heaters are
 near full power (156 W).
 
+- The 150 C warm-up is below the 300 C limit, so the touch step is never close
+  to it. The limit only matters for the final temperatures.
 - Wire the LRS-350-24 to the Hexa with 14 or 16 AWG. At 12.5 A the drop and the
   heat in an 18 AWG pair are too much for a permanent run.
 - **To confirm**: the fuse or breaker on the LRS-350-24 input, and the mains
@@ -148,7 +154,7 @@ near full power (156 W).
 | Extruder | Sherpa Mini, five units |
 | Extruder motor | NEMA14 36 mm round pancake, 36BYG1204-A-6QHT, 1.8 degree, 200 full steps, 1 A rated, 10 tooth pinion, five units |
 | Hotend | Bambu Lab X1C type, the TZ 2.0 hardened nozzle version with a bimetallic heat break, five units |
-| Hotend limit | 300 C, from the heater and the thermistor. The TZ 2.0 metal is listed to 320 C but does not govern |
+| Hotend limit | 300 C. Explained in one place: see Hotend temperature limit, below |
 | Flow | Up to 35 mm3/s with the TZ 2.0 hot end and a 0.4 mm nozzle, from the listing |
 | Heater | 48 W, 24 V ceramic, 2 A each, listed to 300 C |
 | Hotend thermistor | 100K NTC, beta 3950, listed to 300 C |
@@ -177,24 +183,24 @@ From the Annex config block:
 
 ### Hotend temperature limit
 
-The TZ 2.0 listing gives 320 C as the overall maximum temperature. Bambu Lab
-gives 300 C for two parts in the same toolhead: the ceramic heater cartridge
-and the NTC100 thermistor, whose range is -10 to 300 C. The lowest rated part
-sets the limit, so **300 C governs**, not 320 C. The tool files use
-`max_temp: 300`.
+This section is the only place that explains the limit. The tool files give the
+value and point here; `docs/references.md` only says what each source gives.
 
-- The 320 C figure is for the metal hot end. It does not raise the limit of the
-  heater or the sensor around it, and both are replaced with the toolhead.
+The TZ 2.0 listing gives 320 C as the overall maximum temperature. Bambu Lab
+gives 300 C for two parts in the same toolhead: the ceramic heater cartridge,
+and the NTC100 thermistor, whose range is -10 to 300 C. The lowest rated part
+sets the limit, so **300 C governs**. The five tool files use `max_temp: 300`.
+
+- The 320 C figure is for the metal hot end only. It does not raise the limit
+  of the heater or the sensor around it.
 - Klipper stops the heater when the reading goes above `max_temp`. With 300 C
   set, do not set a print target above about 295 C, or normal overshoot will
   trip the limit.
-- `max_temp` is also a guard against a false reading: a wrong thermistor type
-  reads a false temperature, so the limit is a second guard next to the right
-  sensor type. The five tool files use `Generic 3950`, which is the 100K NTC
-  3950 curve, R25 = 100K and B25/50 = 3950 K.
 - No filament in this build needs more than 300 C. PLA, PETG, ABS and ASA stay
   well below it. A print above 300 C would need a different heater, thermistor
   and hot end together.
+- A higher target would not draw more power at full heat: a 48 W heater is
+  48 W at any setting. It only changes how often the heater is on.
 - **To confirm** after the first heat: the temperature reads close to room, and
   it rises with the heater. Compare the reading against a contact thermometer
   once, near 200 C, before the first high temperature print.
