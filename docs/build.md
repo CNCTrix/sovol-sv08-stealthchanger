@@ -148,9 +148,10 @@ near full power (156 W).
 | Extruder | Sherpa Mini, five units |
 | Extruder motor | NEMA14 36 mm round pancake, 36BYG1204-A-6QHT, 1.8 degree, 200 full steps, 1 A rated, 10 tooth pinion, five units |
 | Hotend | Bambu Lab X1C type, the TZ 2.0 hardened nozzle version with a bimetallic heat break, five units |
-| Hotend limit | 320 C, and up to 35 mm3/s of flow with the TZ 2.0 hot end, from the listing |
-| Heater | 48 W, 24 V ceramic, 2 A each |
-| Hotend thermistor | 100K NTC, beta 3950 |
+| Hotend limit | 300 C, from the heater and the thermistor. The TZ 2.0 metal is listed to 320 C but does not govern |
+| Flow | Up to 35 mm3/s with the TZ 2.0 hot end and a 0.4 mm nozzle, from the listing |
+| Heater | 48 W, 24 V ceramic, 2 A each, listed to 300 C |
+| Hotend thermistor | 100K NTC, beta 3950, listed to 300 C |
 | Toolhead board | Bigtreetech EBB36 V1.2, no MAX31865, five units |
 | Dock sensor | OptoTap PCB, one per tool |
 
@@ -174,23 +175,29 @@ From the Annex config block:
   limit.
 - `interpolate: True`.
 
-### Hotend thermistor
+### Hotend temperature limit
 
-The X1C hotend thermistor is a 100K NTC with a 3950 beta. That is the Klipper
-`Generic 3950` thermistor, and the five tool files use it.
+The TZ 2.0 listing gives 320 C as the overall maximum temperature. Bambu Lab
+gives 300 C for two parts in the same toolhead: the ceramic heater cartridge
+and the NTC100 thermistor, whose range is -10 to 300 C. The lowest rated part
+sets the limit, so **300 C governs**, not 320 C. The tool files use
+`max_temp: 300`.
 
-- Bambu Lab states that the sensor is an NTC with 100K at 25 C.
-- Replacement NTC100 thermistors for the X1/X1C are sold as 100K NTC 3950,
-  R25 = 100K, B25/50 = 3950 K.
-- `min_temp: 0`, `max_temp: 320`. The listing gives 320 C as the overall maximum
-  temperature, so 320 is the top the config allows. It is not a print target:
-  PLA and PETG stay far below it, and 320 is for the hot end, not for the
-  filament.
-- `max_temp` is a limit that stops a false reading. A wrong thermistor type
+- The 320 C figure is for the metal hot end. It does not raise the limit of the
+  heater or the sensor around it, and both are replaced with the toolhead.
+- Klipper stops the heater when the reading goes above `max_temp`. With 300 C
+  set, do not set a print target above about 295 C, or normal overshoot will
+  trip the limit.
+- `max_temp` is also a guard against a false reading: a wrong thermistor type
   reads a false temperature, so the limit is a second guard next to the right
-  sensor type.
+  sensor type. The five tool files use `Generic 3950`, which is the 100K NTC
+  3950 curve, R25 = 100K and B25/50 = 3950 K.
+- No filament in this build needs more than 300 C. PLA, PETG, ABS and ASA stay
+  well below it. A print above 300 C would need a different heater, thermistor
+  and hot end together.
 - **To confirm** after the first heat: the temperature reads close to room, and
-  it rises with the heater.
+  it rises with the heater. Compare the reading against a contact thermometer
+  once, near 200 C, before the first high temperature print.
 
 ## Probes and calibration
 
