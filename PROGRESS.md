@@ -7,7 +7,8 @@ Updated: 2026-12-09
 - Markdown documents plus Klipper `.cfg` files. No application code, build
   step, package manager or test suite yet.
 - Nothing is installed or run from this tree. Klipper checks run against a
-  separate Klipper checkout, not against this repository.
+  separate Klipper checkout, not against this repository. Jinja2 in a temporary
+  venv was used to render the start macro.
 
 ## Scope
 
@@ -57,15 +58,20 @@ questions are in `docs/build.md`.
   mcu, extruder, heater fan, part fan, `[tool]`, `[gcode_macro Tn]` and a
   `detection_pin` for the OptoTap.
 - `config/toolchanger/print_start.cfg` holds `PRINT_START` for five tools:
-  bed heat, used tools to 150 C one at a time, `G28`,
-  `QUAD_GANTRY_LEVEL_BASE`, `G28 Z`, `BED_MESH_CALIBRATE_BASE`, `T{first}`, the
-  optional touch, then the final tool temperatures one at a time. The touch
-  step reads `variable_touch` (1 runs, 0 skips) and `variable_touch_macro`, and
-  it checks that the macro name exists in the config before the call. The Sovol
-  `START_PRINT` stays next to it.
-- The heat order is one tool at a time with `M109`, in tool order, first tool
-  first for the final ramp. One heater plus the rest of the load is 108 W, or
-  31% of the 350 W supply.
+  bed heat, used tools to 150 C in pairs, `G28`, `QUAD_GANTRY_LEVEL_BASE`,
+  `G28 Z`, `BED_MESH_CALIBRATE_BASE`, `T{first}`, the optional touch, then the
+  first tool alone to its temperature and the other used tools in pairs. The
+  touch step reads `variable_touch` (1 runs, 0 skips) and `variable_touch_macro`,
+  and it checks that the macro name exists in the config before the call. The
+  Sovol `START_PRINT` stays next to it.
+- The heat order is two tools at a time: T0 with T1, T2 with T3, then T4. The
+  first heater starts with `M104` and the second is waited for with `M109`, so
+  at most two heaters are at full power. That is 156 W, or 45% of the 350 W
+  supply.
+- The start macro was rendered with Jinja2 in the Klipper delimiter style
+  (`Environment('{%', '%}', '{', '}')`) for four cases: all five tools with T0
+  first, only T3, T0 with T1 and T1 first, and T0 with T4 and T4 first. Each
+  case gives the right heat commands and the right touch message.
 - The extruder values come from the Annex Sherpa Mini config block:
   `rotation_distance: 22.67895`, `gear_ratio: 50:10` (5:1 with the 10 tooth
   motor), `microsteps: 16`, `full_steps_per_rotation: 200`, `run_current: 0.30`
@@ -89,12 +95,13 @@ questions are in `docs/build.md`.
 - `config/printer.cfg` cannot start yet. The mainboard serial, the probe serial,
   the five `canbus_uuid` values and the sexball pin are placeholders, and the
   three `zswitch_*_pos` values are 0.
-- Nothing in this tree has been parsed by Klipper. The only checks so far are
-  duplicate sections and tab characters in `printer.cfg`, the include order
-  around `[stepper_z]`, and brace and block balance in `print_start.cfg`.
+- Nothing in this tree has been parsed by Klipper. The start macro is rendered
+  by Jinja2 outside Klipper, and `printer.cfg` has only the duplicate section,
+  tab and include order checks.
 - The power numbers are a desk calculation, not a measurement. The 60 W of
   boards, fans and motors is an estimate. Check the real load with a clamp
-  meter on the 24 V line during a cold start.
+  meter on the 24 V line during a cold start: one tool about 4.5 A, two about
+  6.5 A.
 - A touch that runs and fails still stops the start: Klipper stops on a macro
   error. The guarded name check only covers a macro that is missing or has
   another name. The fix is `variable_touch: 0`.
