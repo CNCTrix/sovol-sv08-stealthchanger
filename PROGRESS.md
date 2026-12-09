@@ -28,17 +28,16 @@ questions are in `docs/build.md`.
 - `config/cartographer.cfg` holds the Cartographer V4 on USB: `[mcu
   cartographer]` with `serial:`, `[cartographer]`, `[bed_mesh]` and the MCU
   temperature sensor. The include sits before `[stepper_z]`, which needs that
-  order for `probe:z_virtual_endstop`, and `[stepper_z]` now has
+  order for `probe:z_virtual_endstop`, and `[stepper_z]` has
   `homing_retract_dist: 0` as the Cartographer docs ask.
 - A USB probe and a CAN probe differ only in the transport: Klipper's `[mcu]`
   block takes `serial:` for USB. The plugin needs no USB option. The current
   plugin is `cartographer3d-plugin` and uses `[cartographer]`; the older plugin
   used `[scanner]`, and the docs now say to remove every `[scanner]` section.
-- No `mode:` line. The old `[scanner]` plugin had `mode: touch`, which is why the
-  KTC-easy example sets it. The current plugin has no mode option: scan and touch
-  are two optional sections, `[cartographer scan]` and `[cartographer touch]`,
-  and both use defaults. `G28`, QGL and the mesh scan; `CARTOGRAPHER_TOUCH_HOME`
-  touches the bed once to set the Z reference.
+- No `mode:` line. The old `[scanner]` plugin had `mode: touch`. The current
+  plugin has no mode option: scan and touch are two optional sections,
+  `[cartographer scan]` and `[cartographer touch]`, and both use defaults.
+  `G28`, QGL and the mesh scan; `CARTOGRAPHER_TOUCH_HOME` touches the bed once.
 - `printer.cfg` has an `[axiscope]` section: the sexball pin as `^!CHANGE_ME`
   (pullup and inversion for a normally open switch) and the three `zswitch_*_pos`
   values at 0. Axiscope does the tool XY offsets and the sexball Z.
@@ -53,21 +52,20 @@ questions are in `docs/build.md`.
 - `config/toolchanger/toolchanger-config.cfg` has `[rounded_path]`,
   `[force_move]`, the Stealthchanger dock paths, `require_tool_present: True`,
   and `homing_override_config` set for sensorless X and Y.
-- `config/toolchanger/tools/T0.cfg` to `T4.cfg` hold one tool each: its own
-  EBB36 mcu, extruder, heater fan, part fan, `[tool]`, `[gcode_macro Tn]` and a
-  `detection_pin` for its OptoTap. Values are placeholders.
+- `config/toolchanger/tools/T0.cfg` to `T4.cfg` hold all five tools: own EBB36
+  mcu, extruder, heater fan, part fan, `[tool]`, `[gcode_macro Tn]` and a
+  `detection_pin` for the OptoTap.
+- The extruder values come from the Annex Sherpa Mini config block:
+  `rotation_distance: 22.67895`, `microsteps: 16`, `full_steps_per_rotation:
+  200`, `run_current: 0.30` A RMS (Annex gives 0.30 as the low end and 0.35 as
+  the high end), `interpolate: True`. Gear ratio is `50:8` for the 8 tooth
+  Sherpa Mini motor and `50:10` for a 10 tooth motor.
+- The motor on all five tools is the NEMA14 36 mm round pancake
+  36BYG1204-A-6QHT: 1.8 degree, 200 full steps, 1 A rated.
 - The mainline config uses `quad_gantry_level` with four Z steppers, not
   `z_tilt`. So QGL is the right section for this gantry.
-- `docs/build.md` holds the build specification. Decided by the user: the stock
-  SV08 mainboard stays and is the main MCU; Pi 5 with a 2.5" SSD is the host on
-  USB; LRS-350-24 feeds the Hexa Distro Fusion, which feeds the five EBB36
-  boards by CAN; one Cartographer V4 on USB on the shuttle is the Z probe for
-  Z offset, QGL and the bed mesh; one OptoTap per tool checks docking and
-  undocking only; five Dragonburner tools with Sherpa Mini extruders and X1C
-  clone V2 hotends; Axiscope does the XY offsets and the sexball endstop does
-  Z; each tool umbilical carries a 0.3 x 3 mm spring steel strip, and the
-  Cartographer cable has its own umbilical on the shuttle.
-- `docs/references.md` holds the links read for this build, each with a note.
+- `docs/build.md` holds the build specification with the Sherpa values and the
+  motor. `docs/references.md` holds the links read, each with a note.
 - Work goes through the GitHub repository only. A cloud session edits and pushes
   through the GitHub API; the local clone is not needed for that.
 
@@ -79,19 +77,25 @@ questions are in `docs/build.md`.
 - Nothing in this tree has been parsed by Klipper. The only checks so far are
   duplicate sections and tab characters in `printer.cfg`, and the include order
   around `[stepper_z]`.
+- The gear ratio assumes an 8 tooth pinion on the motor. The model number does
+  not give the tooth count. It may also be a plain shaft motor, and the Sherpa
+  Mini needs a pinion.
 - The X/Y sensorless homing values, `homing_current: 1.1` and the dock paths come
   from the stock config and the Stealthchanger docs, not from this machine.
 - The Cartographer `x_offset` and `y_offset` are 0, and the mesh area is a guess
-  for a 350 mm bed. Both need the machine.
+  for a 350 mm bed.
 - The probe accelerometer stays commented out. A V4 uses PA0 and a V3 uses PA3;
   the wrong pin puts the board in a boot loop.
 - Touch mode needs the nozzle at or below 150 C and metal within a few mm of the
   bed surface. The SV08 bed is a spring steel sheet, so it should work, but this
   is not checked.
-- Eight open items in `docs/build.md`: bed spacer height, power budget, belt
+- The hotend `sensor_type` is still the one from the KTC-easy example. The X1C
+  clone V2 thermistor is not confirmed.
+- Nine open items in `docs/build.md`: bed spacer height, power budget, belt
   length and type, OptoTap level and `detection_pin` polarity, the sexball
   switch pin and positions, whether the CNC mount fits around the metal opto
-  trigger, CAN termination, and where the Axiscope offsets are entered.
+  trigger, CAN termination, where the Axiscope offsets are entered, and the
+  motor pinion.
 - Power risk: five hotends at up to 5 A each is 25 A at 24 V, and the
   LRS-350-24 gives 14.6 A at 24 V. Not checked with PowerCalc yet.
 - No source was read for the Fysetc CNC Shuttle or the OptoTap.
@@ -104,4 +108,5 @@ questions are in `docs/build.md`.
 Next: read the probe serial from `ls /dev/serial/by-id/` and the five EBB36 CAN
 UUIDs from `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0` into
 `config/cartographer.cfg` and the tool files. Then the tree can be parsed by
-Klipper on the printer, and the sexball pin and its positions measured.
+Klipper on the printer. The pinion tooth count sets the gear ratio, so check it
+when the motor is in hand.
