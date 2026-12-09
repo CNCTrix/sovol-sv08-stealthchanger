@@ -56,12 +56,12 @@ questions are in `docs/build.md`.
   mcu, extruder, heater fan, part fan, `[tool]`, `[gcode_macro Tn]` and a
   `detection_pin` for the OptoTap.
 - The extruder values come from the Annex Sherpa Mini config block:
-  `rotation_distance: 22.67895`, `microsteps: 16`, `full_steps_per_rotation:
-  200`, `run_current: 0.30` A RMS (Annex gives 0.30 as the low end and 0.35 as
-  the high end), `interpolate: True`. Gear ratio is `50:8` for the 8 tooth
-  Sherpa Mini motor and `50:10` for a 10 tooth motor.
+  `rotation_distance: 22.67895`, `gear_ratio: 50:10` (5:1 with the 10 tooth
+  motor), `microsteps: 16`, `full_steps_per_rotation: 200`, `run_current: 0.30`
+  A RMS (Annex gives 0.30 as the low end and 0.35 as the high end),
+  `interpolate: True`.
 - The motor on all five tools is the NEMA14 36 mm round pancake
-  36BYG1204-A-6QHT: 1.8 degree, 200 full steps, 1 A rated.
+  36BYG1204-A-6QHT: 1.8 degree, 200 full steps, 1 A rated, 10 tooth pinion.
 - The mainline config uses `quad_gantry_level` with four Z steppers, not
   `z_tilt`. So QGL is the right section for this gantry.
 - `docs/build.md` holds the build specification with the Sherpa values and the
@@ -77,9 +77,6 @@ questions are in `docs/build.md`.
 - Nothing in this tree has been parsed by Klipper. The only checks so far are
   duplicate sections and tab characters in `printer.cfg`, and the include order
   around `[stepper_z]`.
-- The gear ratio assumes an 8 tooth pinion on the motor. The model number does
-  not give the tooth count. It may also be a plain shaft motor, and the Sherpa
-  Mini needs a pinion.
 - The X/Y sensorless homing values, `homing_current: 1.1` and the dock paths come
   from the stock config and the Stealthchanger docs, not from this machine.
 - The Cartographer `x_offset` and `y_offset` are 0, and the mesh area is a guess
@@ -91,11 +88,10 @@ questions are in `docs/build.md`.
   is not checked.
 - The hotend `sensor_type` is still the one from the KTC-easy example. The X1C
   clone V2 thermistor is not confirmed.
-- Nine open items in `docs/build.md`: bed spacer height, power budget, belt
+- Eight open items in `docs/build.md`: bed spacer height, power budget, belt
   length and type, OptoTap level and `detection_pin` polarity, the sexball
   switch pin and positions, whether the CNC mount fits around the metal opto
-  trigger, CAN termination, where the Axiscope offsets are entered, and the
-  motor pinion.
+  trigger, CAN termination, and where the Axiscope offsets are entered.
 - Power risk: five hotends at up to 5 A each is 25 A at 24 V, and the
   LRS-350-24 gives 14.6 A at 24 V. Not checked with PowerCalc yet.
 - No source was read for the Fysetc CNC Shuttle or the OptoTap.
@@ -108,5 +104,4 @@ questions are in `docs/build.md`.
 Next: read the probe serial from `ls /dev/serial/by-id/` and the five EBB36 CAN
 UUIDs from `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0` into
 `config/cartographer.cfg` and the tool files. Then the tree can be parsed by
-Klipper on the printer. The pinion tooth count sets the gear ratio, so check it
-when the motor is in hand.
+Klipper on the printer.
