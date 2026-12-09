@@ -90,6 +90,7 @@ for this machine. A choice marked **To confirm** is not checked yet.
 | Extruder | Sherpa Mini, five units |
 | Extruder motor | NEMA14 36 mm round pancake, 36BYG1204-A-6QHT, 1.8 degree, 200 full steps, 1 A rated, 10 tooth pinion, five units |
 | Hotend | Bambu Lab X1C type, the TZ 2.0 hardened nozzle version with a bimetallic heat break, five units |
+| Hotend limit | 320 C, and up to 35 mm3/s of flow with the TZ 2.0 hot end, from the listing |
 | Hotend thermistor | 100K NTC, beta 3950 |
 | Toolhead board | Bigtreetech EBB36 V1.2, no MAX31865, five units |
 | Dock sensor | OptoTap PCB, one per tool |
@@ -122,9 +123,15 @@ The X1C hotend thermistor is a 100K NTC with a 3950 beta. That is the Klipper
 - Bambu Lab states that the sensor is an NTC with 100K at 25 C.
 - Replacement NTC100 thermistors for the X1/X1C are sold as 100K NTC 3950,
   R25 = 100K, B25/50 = 3950 K.
-- `min_temp: 0`, `max_temp: 300`. The hotend is rated to 300 C.
+- `min_temp: 0`, `max_temp: 320`. The listing gives 320 C as the overall maximum
+  temperature, so 320 is the top the config allows. It is not a print target:
+  PLA and PETG stay far below it, and 320 is for the hot end, not for the
+  filament.
+- `max_temp` is a limit that stops a false reading. A wrong thermistor type
+  reads a false temperature, so the limit is a second guard next to the right
+  sensor type.
 - **To confirm** after the first heat: the temperature reads close to room, and
-  it rises with the heater. A wrong thermistor type reads a false temperature.
+  it rises with the heater.
 
 ## Probes and calibration
 
