@@ -88,7 +88,7 @@ for this machine. A choice marked **To confirm** is not checked yet.
 | --- | --- |
 | Toolhead | Dragonburner, five units |
 | Extruder | Sherpa Mini, five units |
-| Extruder motor | NEMA14 36 mm round pancake, 36BYG1204-A-6QHT, 1.8 degree, 200 full steps, 1 A rated, five units |
+| Extruder motor | NEMA14 36 mm round pancake, 36BYG1204-A-6QHT, 1.8 degree, 200 full steps, 1 A rated, 10 tooth pinion, five units |
 | Hotend | Bambu Lab X1C clone V2 |
 | Toolhead board | Bigtreetech EBB36 V1.2, no MAX31865, five units |
 | Dock sensor | OptoTap PCB, one per tool |
@@ -106,19 +106,13 @@ From the Annex config block,
 <https://github.com/Annex-Engineering/ANNEX-Printer-Firmware/blob/main/Klipper_and_Klipper_Derivatives/Sherpa_Mini/Klipper_Config_Block.txt>:
 
 - `rotation_distance: 22.67895`, for the 5 mm shaft driven Bondtech gearset.
+- `gear_ratio: 50:10`, which is 5:1 for the Sherpa Mini with the 10 tooth
+  motor. Annex gives `50:8` for the 8 tooth version, 6.25:1.
 - `microsteps: 16`, `full_steps_per_rotation: 200` for a 1.8 degree motor.
 - `run_current: 0.30` A RMS at the low end, `0.35` at the high end. The tool
   files use 0.30. Five extruders at 0.35 A would also be well inside the TMC2209
   limit.
 - `interpolate: True`.
-- Gear ratio from the Annex block: `50:8` for the Sherpa Mini 8 tooth motor,
-  `50:10` for the standard 10 tooth motor. That is 6.25:1 and 5:1.
-- **To confirm**: the pinion on 36BYG1204-A-6QHT. The model number does not give
-  the tooth count. The tool files use `50:8`, the value Annex gives for the
-  Sherpa Mini motor. Change it to `50:10` if the pinion has 10 teeth.
-- **To confirm**: the motor has a pinion at all. The Sherpa Mini is driven by a
-  pinion on the pancake motor. A plain 5 mm shaft motor will not turn it, even
-  though shops list the same body as fitting the Orbiter and the Sherpa.
 - **To confirm**: the thermistor type of the X1C clone V2. The tool files use
   `ATC Semitec 104NT-4-R025H42G` from the KTC-easy example.
 
@@ -248,4 +242,3 @@ From the Annex config block,
    place. The mount was made to replace that trigger.
 7. CAN termination on the Hexa with one connector free.
 8. Where the Axiscope offsets are entered: by the tool, or by hand.
-9. The motor pinion: tooth count on 36BYG1204-A-6QHT, and whether it has one.
